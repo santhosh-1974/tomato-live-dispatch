@@ -25,11 +25,14 @@
   </header>
 
   <main class="site-main" id="main-content">
-    <div class="container grid">
-      <section class="panel span-12" aria-labelledby="track-title">
-        <div class="meta-bar">
-          <h1 id="track-title">Order <span class="mono" id="order-short-id"></span></h1>
-          <p class="small status-text" id="connection-line">Connection: connecting</p>
+    <section class="band band-surface band-compact" aria-labelledby="track-title">
+      <div class="container">
+        <div class="heading-bar">
+          <div>
+            <p class="eyebrow">LIVE TRACKING</p>
+            <h1 id="track-title">Order <span class="mono" id="order-short-id"></span></h1>
+          </div>
+          <p class="conn-line" id="connection-line">Connection: connecting</p>
         </div>
 
         <div id="track-live" class="sr-only" aria-live="polite"></div>
@@ -42,63 +45,80 @@
           </div>
         </div>
 
-        <div id="track-summary" class="kv-list hidden">
-          <div class="kv-item">
-            <p class="kv-label">Status</p>
-            <p class="kv-value" id="current-status">Loading</p>
+        <div id="track-summary" class="telemetry-strip hidden">
+          <div class="telemetry-cell">
+            <p class="telemetry-label">Status</p>
+            <p class="telemetry-value" id="current-status">Loading</p>
+            <p class="telemetry-sub" id="payment-line"></p>
           </div>
-          <div class="kv-item">
-            <p class="kv-label">Estimated</p>
-            <p class="kv-value" id="eta-value">Pending</p>
-            <p class="muted" id="eta-basis"></p>
+          <div class="telemetry-cell">
+            <p class="telemetry-label">Estimated</p>
+            <p class="telemetry-value" id="eta-value">Pending</p>
+            <p class="telemetry-sub" id="eta-basis"></p>
           </div>
-          <div class="kv-item">
-            <p class="kv-label">Rider</p>
-            <p class="kv-value" id="rider-state">No rider yet</p>
-            <p class="muted mono" id="rider-id-text"></p>
+          <div class="telemetry-cell">
+            <p class="telemetry-label">Rider</p>
+            <p class="telemetry-value" id="rider-state">No rider yet</p>
+            <p class="telemetry-sub mono" id="rider-id-text"></p>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="panel span-5 hidden" id="timeline-panel" aria-labelledby="timeline-title">
-        <h2 id="timeline-title">Status timeline</h2>
-        <p class="muted" id="payment-line"></p>
-        <ol class="timeline" id="status-timeline"></ol>
-      </section>
-
-      <section class="panel span-7 hidden" id="map-panel" aria-labelledby="map-title">
-        <h2 id="map-title">Route plot</h2>
-        <svg class="plot-svg" id="route-plot" viewBox="0 0 480 280" role="img" aria-label="Order route plot showing restaurant, rider, and drop location">
-          <rect x="0" y="0" width="480" height="280" fill="#FAF9F7" />
-          <line x1="40" y1="70" x2="440" y2="70" stroke="#DDD8D1" stroke-width="1" />
-          <line x1="40" y1="140" x2="440" y2="140" stroke="#DDD8D1" stroke-width="1" />
-          <line x1="40" y1="210" x2="440" y2="210" stroke="#DDD8D1" stroke-width="1" />
-          <line id="route-line" x1="80" y1="140" x2="400" y2="140" stroke="#5C5955" stroke-width="2" />
-          <g id="rest-marker" transform="translate(80 140)">
-            <rect x="-8" y="-8" width="16" height="16" rx="4" fill="#1C1B1A" />
-            <text x="0" y="28" text-anchor="middle" font-size="14" fill="#1C1B1A">Restaurant</text>
-          </g>
-          <g id="drop-marker" transform="translate(400 140)">
-            <rect x="-8" y="-8" width="16" height="16" rx="4" fill="#1F6B3A" />
-            <text x="0" y="28" text-anchor="middle" font-size="14" fill="#1F6B3A">Drop</text>
-          </g>
-          <g id="rider-marker" class="rider-marker hidden" transform="translate(80 140)">
-            <circle cx="0" cy="0" r="8" fill="#C8321F" />
-            <text x="0" y="-16" text-anchor="middle" font-size="14" fill="#C8321F">Rider</text>
-          </g>
-        </svg>
-        <div class="plot-legend">
-          <span class="legend-item"><span class="legend-swatch swatch-rest" aria-hidden="true"></span>Restaurant</span>
-          <span class="legend-item"><span class="legend-swatch swatch-drop" aria-hidden="true"></span>Drop</span>
-          <span class="legend-item"><span class="legend-swatch swatch-rider" aria-hidden="true"></span>Rider</span>
+    <section class="band band-canvas band-compact hidden" id="track-workspace" aria-label="Route plot and timeline">
+      <div class="container grid">
+        <div class="span-7" id="map-panel" aria-labelledby="map-title">
+          <h2 id="map-title">Route plot</h2>
+          <div class="plot-frame">
+            <svg class="plot-svg" id="route-plot" viewBox="0 0 480 280" role="img" aria-label="Order route plot showing restaurant, rider, and drop location">
+              <rect x="0" y="0" width="480" height="280" fill="#FAF9F7" />
+              <line x1="48" y1="56" x2="432" y2="56" stroke="#DDD8D1" stroke-width="1" />
+              <line x1="48" y1="112" x2="432" y2="112" stroke="#DDD8D1" stroke-width="1" />
+              <line x1="48" y1="168" x2="432" y2="168" stroke="#DDD8D1" stroke-width="1" />
+              <line x1="48" y1="224" x2="432" y2="224" stroke="#DDD8D1" stroke-width="1" />
+              <line x1="144" y1="56" x2="144" y2="224" stroke="#DDD8D1" stroke-width="1" />
+              <line x1="240" y1="56" x2="240" y2="224" stroke="#DDD8D1" stroke-width="1" />
+              <line x1="336" y1="56" x2="336" y2="224" stroke="#DDD8D1" stroke-width="1" />
+              <line id="route-line" x1="80" y1="140" x2="400" y2="140" stroke="#5C5955" stroke-width="2" stroke-dasharray="4 4" />
+              <g id="rest-marker" transform="translate(80 140)">
+                <rect x="-8" y="-8" width="16" height="16" rx="4" fill="#1C1B1A" />
+                <text x="0" y="28" text-anchor="middle" font-size="14" fill="#1C1B1A">Restaurant</text>
+              </g>
+              <g id="drop-marker" transform="translate(400 140)">
+                <rect x="-8" y="-8" width="16" height="16" rx="4" fill="#1F6B3A" />
+                <text x="0" y="28" text-anchor="middle" font-size="14" fill="#1F6B3A">Drop</text>
+              </g>
+              <g id="rider-marker" class="rider-marker hidden" transform="translate(80 140)">
+                <circle cx="0" cy="0" r="12" fill="none" stroke="#C8321F" stroke-width="2" />
+                <circle cx="0" cy="0" r="6" fill="#C8321F" />
+                <text x="0" y="-18" text-anchor="middle" font-size="14" fill="#C8321F">Rider</text>
+              </g>
+            </svg>
+            <div class="plot-footer">
+              <div class="plot-legend">
+                <span class="legend-item"><span class="legend-swatch swatch-rest" aria-hidden="true"></span>Restaurant</span>
+                <span class="legend-item"><span class="legend-swatch swatch-drop" aria-hidden="true"></span>Drop</span>
+                <span class="legend-item"><span class="legend-swatch swatch-rider" aria-hidden="true"></span>Rider</span>
+              </div>
+              <span class="mono" id="plot-bounds"></span>
+            </div>
+          </div>
+          <p class="muted section-gap" id="plot-note">Waiting for coordinates from the order snapshot.</p>
         </div>
-        <p class="muted section-gap" id="plot-note">Waiting for coordinates from the order snapshot.</p>
-      </section>
 
-      <section class="panel span-12 hidden" id="support-panel" aria-labelledby="support-title">
+        <div class="span-5" id="timeline-panel" aria-labelledby="timeline-title">
+          <h2 id="timeline-title">Status timeline</h2>
+          <ol class="timeline" id="status-timeline"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-surface band-compact band-grow hidden" id="support-panel" aria-labelledby="support-title">
+      <div class="container">
+        <p class="eyebrow">SUPPORT</p>
         <h2 id="support-title">Ask about this order</h2>
-        <p class="muted">Example question: Where is my order right now?</p>
-        <form id="support-form" novalidate>
+        <p class="muted">Answers are checked against the database status before returning. Example: Where is my order right now?</p>
+        <form id="support-form" class="inline-form section-gap" novalidate>
           <div class="field">
             <label for="support-question">Question</label>
             <input id="support-question" name="question" type="text" maxlength="1000" required />
@@ -108,17 +128,20 @@
         <div id="support-error" class="alert alert-error hidden section-gap" role="alert"></div>
         <div id="support-answer" class="answer-box hidden" aria-live="polite">
           <p id="support-answer-text"></p>
-          <p class="muted" id="support-answer-meta"></p>
+          <p class="muted mono" id="support-answer-meta"></p>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <a class="footer-link" href="/privacy">Privacy Policy</a>
-      <a class="footer-link" href="/terms">Terms and Conditions</a>
-      <a class="footer-link" href="/docs">API docs</a>
+      <span class="footer-brand">Tomato Live</span>
+      <div class="footer-links">
+        <a class="footer-link" href="/privacy">Privacy Policy</a>
+        <a class="footer-link" href="/terms">Terms and Conditions</a>
+        <a class="footer-link" href="/docs">API docs</a>
+      </div>
     </div>
   </footer>
 

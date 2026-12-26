@@ -14,8 +14,7 @@
   var alertText = document.getElementById("track-alert-text");
   var signInLink = document.getElementById("track-signin-link");
   var summaryEl = document.getElementById("track-summary");
-  var timelinePanel = document.getElementById("timeline-panel");
-  var mapPanel = document.getElementById("map-panel");
+  var workspaceEl = document.getElementById("track-workspace");
   var supportPanel = document.getElementById("support-panel");
   var currentStatusEl = document.getElementById("current-status");
   var paymentLineEl = document.getElementById("payment-line");
@@ -24,6 +23,7 @@
   var riderStateEl = document.getElementById("rider-state");
   var riderIdTextEl = document.getElementById("rider-id-text");
   var timelineEl = document.getElementById("status-timeline");
+  var plotBoundsEl = document.getElementById("plot-bounds");
   var plotNoteEl = document.getElementById("plot-note");
   var supportForm = document.getElementById("support-form");
   var supportQuestion = document.getElementById("support-question");
@@ -51,16 +51,16 @@
   var stopped = false;
 
   function setConnection(state) {
-    connectionLine.className = "small status-text";
+    connectionLine.className = "conn-line";
     if (state === "live") {
       connectionLine.textContent = "Connection: live";
-      connectionLine.classList.add("status-ok");
+      connectionLine.classList.add("conn-live");
     } else if (state === "reconnecting") {
       connectionLine.textContent = "Connection: reconnecting";
-      connectionLine.classList.add("status-warn");
+      connectionLine.classList.add("conn-warn");
     } else if (state === "stopped") {
       connectionLine.textContent = "Connection: stopped";
-      connectionLine.classList.add("status-alert");
+      connectionLine.classList.add("conn-stop");
     } else {
       connectionLine.textContent = "Connection: connecting";
     }
@@ -70,8 +70,7 @@
     stopped = true;
     setConnection("stopped");
     summaryEl.classList.add("hidden");
-    timelinePanel.classList.add("hidden");
-    mapPanel.classList.add("hidden");
+    workspaceEl.classList.add("hidden");
     supportPanel.classList.add("hidden");
     alertBox.classList.remove("hidden");
     alertText.textContent = message;
@@ -87,8 +86,8 @@
     if (status === "CANCELLED") {
       var cancelledLi = document.createElement("li");
       cancelledLi.className = "step-current";
-      cancelledLi.appendChild(app.makeEl("span", "", "CANCELLED"));
-      cancelledLi.appendChild(app.makeEl("span", "status-text status-alert", "Stopped"));
+      cancelledLi.appendChild(app.makeEl("span", "mono", "CANCELLED"));
+      cancelledLi.appendChild(app.makeEl("span", "tag tag-alert", "Stopped"));
       timelineEl.appendChild(cancelledLi);
       return;
     }
@@ -98,15 +97,18 @@
       var step = STEPS[i];
       var li = document.createElement("li");
       var markerText = "Pending";
+      var markerClass = "small muted";
       if (i < activeIndex) {
         li.className = "step-done";
         markerText = "Completed";
+        markerClass = "small status-ok";
       } else if (i === activeIndex) {
         li.className = "step-current";
         markerText = "Current";
+        markerClass = "tag tag-alert";
       }
-      li.appendChild(app.makeEl("span", "", step));
-      li.appendChild(app.makeEl("span", "small", markerText));
+      li.appendChild(app.makeEl("span", "mono", step));
+      li.appendChild(app.makeEl("span", markerClass, markerText));
       timelineEl.appendChild(li);
     }
   }
@@ -114,7 +116,7 @@
   function renderEta(eta, status) {
     if (status === "CANCELLED") {
       etaValueEl.textContent = "Cancelled";
-      etaBasisEl.textContent = "No delivery estimate for cancelled orders";
+      etaBasisEl.textContent = "No estimate for cancelled orders";
       return;
     }
     if (status === "DELIVERED") {
@@ -139,7 +141,7 @@
     }
     if (!riderId) {
       riderStateEl.textContent = "No rider yet";
-      riderIdTextEl.textContent = "";
+      riderIdTextEl.textContent = "Waiting for offer acceptance";
       return;
     }
     if (riderOnline === false) {
@@ -157,6 +159,7 @@
     if (coordsState.rider) { points.push(coordsState.rider); }
 
     if (points.length === 0) {
+      plotBoundsEl.textContent = "";
       plotNoteEl.textContent = "No coordinates available for this order.";
       return;
     }
@@ -175,6 +178,7 @@
 
     var latSpan = Math.max(maxLat - minLat, 0.004);
     var lngSpan = Math.max(maxLng - minLng, 0.004);
+    plotBoundsEl.textContent = minLat.toFixed(4) + ", " + minLng.toFixed(4) + " to " + maxLat.toFixed(4) + ", " + maxLng.toFixed(4);
 
     function toXY(p) {
       return {
@@ -232,13 +236,13 @@
     latestStatus = status;
     latestRiderId = riderId;
     currentStatusEl.textContent = status;
-    currentStatusEl.className = "kv-value " + (status === "CANCELLED" ? "status-alert" : status === "DELIVERED" ? "status-ok" : "");
+    currentStatusEl.className = "telemetry-value " + (status === "CANCELLED" ? "status-alert" : status === "DELIVERED" ? "status-ok" : "");
     renderTimeline(status);
     renderRider(status, riderId, riderOnline);
 
     if (typeof paymentStatus === "string") {
       var extra = refundRequired ? " (refund required)" : "";
-      paymentLineEl.textContent = "Payment status: " + paymentStatus + extra;
+      paymentLineEl.textContent = "Payment: " + paymentStatus + extra;
     }
 
     liveEl.textContent = "Order status is now " + status;
@@ -248,8 +252,7 @@
     if (eventName === "snapshot" && payload && payload.order) {
       alertBox.classList.add("hidden");
       summaryEl.classList.remove("hidden");
-      timelinePanel.classList.remove("hidden");
-      mapPanel.classList.remove("hidden");
+      workspaceEl.classList.remove("hidden");
       supportPanel.classList.remove("hidden");
 
       coordsState.restaurant = payload.restaurant || null;

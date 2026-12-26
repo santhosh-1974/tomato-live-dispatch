@@ -25,23 +25,49 @@
   </header>
 
   <main class="site-main" id="main-content">
-    <div class="container grid">
-      <article class="panel span-12 prose">
-        <h1>Terms and Conditions</h1>
-        <p class="muted">Last updated: December 26, 2026.</p>
-        <p>This is a demonstration. No real food is delivered and no real money is charged.</p>
-        <p>Do not attack, overload, or misuse the service. Accounts may be removed at any time.</p>
-        <p>The service is provided as is, with no guarantee of availability or accuracy, including ETAs.</p>
-        <p>For questions about this project, open an issue in the public GitHub repository.</p>
-      </article>
-    </div>
+    <section class="band band-surface band-flush band-grow" aria-labelledby="terms-title">
+      <div class="container grid grid-ruled">
+        <aside class="span-4 split-left" aria-label="Document details">
+          <p class="eyebrow">LEGAL</p>
+          <h1 id="terms-title">Terms and Conditions</h1>
+          <dl class="spec-list section-gap">
+            <div class="spec-row">
+              <dt>Updated</dt>
+              <dd>December 26, 2026</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Service</dt>
+              <dd>Demonstration only</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Payments</dt>
+              <dd>No real charges</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Support</dt>
+              <dd>Public GitHub issues</dd>
+            </div>
+          </dl>
+        </aside>
+
+        <article class="span-8 split-right prose">
+          <p>This is a demonstration. No real food is delivered and no real money is charged.</p>
+          <p>Do not attack, overload, or misuse the service. Accounts may be removed at any time.</p>
+          <p>The service is provided as is, with no guarantee of availability or accuracy, including ETAs.</p>
+          <p>For questions about this project, open an issue in the public GitHub repository.</p>
+        </article>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <a class="footer-link" href="/privacy">Privacy Policy</a>
-      <a class="footer-link" href="/terms" aria-current="page">Terms and Conditions</a>
-      <a class="footer-link" href="/docs">API docs</a>
+      <span class="footer-brand">Tomato Live</span>
+      <div class="footer-links">
+        <a class="footer-link" href="/privacy">Privacy Policy</a>
+        <a class="footer-link" href="/terms" aria-current="page">Terms and Conditions</a>
+        <a class="footer-link" href="/docs">API docs</a>
+      </div>
     </div>
   </footer>
 

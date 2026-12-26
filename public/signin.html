@@ -25,38 +25,76 @@
   </header>
 
   <main class="site-main" id="main-content">
-    <div class="container grid">
-      <section class="panel span-6" aria-labelledby="signin-title">
-        <h1 id="signin-title">Sign in</h1>
-        <p class="muted">Enter your account email and password to view orders or operations.</p>
-        <div id="signin-error" class="alert alert-error hidden" role="alert"></div>
-        <form id="signin-form" novalidate>
-          <div class="field">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" autocomplete="email" required />
-          </div>
-          <div class="field">
-            <label for="password">Password</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" required />
-          </div>
-          <button class="btn btn-primary" id="signin-submit" type="submit">Sign in</button>
-        </form>
-      </section>
+    <section class="band band-surface band-flush band-grow" aria-labelledby="signin-title">
+      <div class="container grid grid-ruled">
+        <div class="span-5 split-left">
+          <p class="eyebrow">AUTHENTICATION</p>
+          <h1 id="signin-title">Sign in</h1>
+          <p class="lead">Tokens stay in memory and sessionStorage for this browser tab only.</p>
+          <div id="signin-error" class="alert alert-error hidden section-gap" role="alert"></div>
+          <form id="signin-form" class="section-gap" novalidate>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" required />
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" autocomplete="current-password" required />
+            </div>
+            <button class="btn btn-primary btn-block" id="signin-submit" type="submit">Sign in</button>
+          </form>
+        </div>
 
-      <section class="panel-tight span-6" aria-labelledby="signin-notes-title">
-        <h2 id="signin-notes-title">Access scope</h2>
-        <p class="small">Customers view and track their own orders and ask support questions about them.</p>
-        <p class="small">Restaurants and assigned riders view orders linked to their account.</p>
-        <p class="small">Admins open the Operations console at <a class="inline-link" href="/ops">/ops</a>.</p>
-      </section>
-    </div>
+        <div class="span-7 split-right" aria-labelledby="permissions-title">
+          <p class="eyebrow">ACCESS MATRIX</p>
+          <h2 id="permissions-title">Role permissions</h2>
+          <p class="muted">Every route enforces role and ownership checks on the server. Offered riders cannot read an order until accepted.</p>
+          <div class="table-wrap section-gap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Role</th>
+                  <th scope="col">Orders</th>
+                  <th scope="col">Default view</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono nowrap">customer</td>
+                  <td>Read, track, and ask support on own orders</td>
+                  <td class="mono nowrap"><a class="inline-link" href="/orders">/orders</a></td>
+                </tr>
+                <tr>
+                  <td class="mono nowrap">restaurant</td>
+                  <td>Read own orders, accept paid orders, mark ready</td>
+                  <td class="mono nowrap"><a class="inline-link" href="/orders">/orders</a></td>
+                </tr>
+                <tr>
+                  <td class="mono nowrap">rider</td>
+                  <td>Read assigned orders, send location, accept offers</td>
+                  <td class="mono nowrap"><a class="inline-link" href="/orders">/orders</a></td>
+                </tr>
+                <tr>
+                  <td class="mono nowrap">admin</td>
+                  <td>Monitor active orders, delays, and online riders</td>
+                  <td class="mono nowrap"><a class="inline-link" href="/ops">/ops</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <a class="footer-link" href="/privacy">Privacy Policy</a>
-      <a class="footer-link" href="/terms">Terms and Conditions</a>
-      <a class="footer-link" href="/docs">API docs</a>
+      <span class="footer-brand">Tomato Live</span>
+      <div class="footer-links">
+        <a class="footer-link" href="/privacy">Privacy Policy</a>
+        <a class="footer-link" href="/terms">Terms and Conditions</a>
+        <a class="footer-link" href="/docs">API docs</a>
+      </div>
     </div>
   </footer>
 

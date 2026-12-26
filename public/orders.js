@@ -3,6 +3,7 @@
 
   var app = window.TomatoApp;
   var stateEl = document.getElementById("orders-state");
+  var contextEl = document.getElementById("orders-context");
   var liveEl = document.getElementById("orders-live");
   var alertBox = document.getElementById("orders-alert");
   var alertText = document.getElementById("orders-alert-text");
@@ -12,6 +13,15 @@
   var tableWrap = document.getElementById("orders-table-wrap");
   var tbody = document.getElementById("orders-tbody");
 
+  function setContext() {
+    var user = app.getUser();
+    if (user && user.role) {
+      contextEl.textContent = "Signed in as role: " + user.role + (user.email ? " (" + user.email + ")" : "") + ".";
+    } else {
+      contextEl.textContent = "Showing orders visible to your authenticated account.";
+    }
+  }
+
   function showSignedOut(message) {
     stateEl.classList.add("hidden");
     tableWrap.classList.add("hidden");
@@ -20,6 +30,7 @@
     signInLink.classList.remove("hidden");
     retryBtn.classList.add("hidden");
     refreshBtn.disabled = true;
+    contextEl.textContent = "Authentication required.";
   }
 
   function showRetryError(message) {
@@ -38,6 +49,7 @@
       return;
     }
 
+    setContext();
     refreshBtn.disabled = true;
     retryBtn.disabled = true;
     alertBox.classList.add("hidden");
@@ -76,13 +88,23 @@
         var order = orders[i];
         var tr = document.createElement("tr");
 
-        var tdId = app.makeEl("td", "mono", app.shortId(order.id));
+        var tdId = app.makeEl("td", "mono nowrap", app.shortId(order.id));
+        tdId.setAttribute("data-label", "Order ID");
+
         var tdStatus = document.createElement("td");
+        tdStatus.setAttribute("data-label", "Status");
         tdStatus.appendChild(app.makeEl("span", app.statusToneClass(order.status), order.status));
-        var tdTotal = app.makeEl("td", "mono", app.formatRupees(order.total));
-        var tdTime = app.makeEl("td", "small", app.formatTime(order.created_at));
+
+        var tdTotal = app.makeEl("td", "mono nowrap align-right", app.formatRupees(order.total));
+        tdTotal.setAttribute("data-label", "Total");
+
+        var tdTime = app.makeEl("td", "small nowrap num", app.formatTime(order.created_at));
+        tdTime.setAttribute("data-label", "Placed");
+
         var tdAction = document.createElement("td");
-        var trackLink = app.makeEl("a", "table-link", "Track");
+        tdAction.className = "align-right";
+        tdAction.setAttribute("data-label", "Action");
+        var trackLink = app.makeEl("a", "table-link", "Track order");
         trackLink.setAttribute("href", "/orders/" + encodeURIComponent(order.id));
         tdAction.appendChild(trackLink);
 

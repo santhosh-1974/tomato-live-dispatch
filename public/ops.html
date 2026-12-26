@@ -25,17 +25,20 @@
   </header>
 
   <main class="site-main" id="main-content">
-    <div class="container grid">
-      <section class="panel span-12" aria-labelledby="ops-title">
-        <div class="panel-heading-row">
-          <h1 id="ops-title">Operations</h1>
-          <button class="btn btn-sm" id="ops-refresh" type="button">Refresh</button>
+    <section class="band band-surface band-compact" aria-labelledby="ops-title">
+      <div class="container">
+        <div class="heading-bar">
+          <div>
+            <p class="eyebrow">ADMIN CONSOLE</p>
+            <h1 id="ops-title">Operations</h1>
+          </div>
+          <button class="btn" id="ops-refresh" type="button">Refresh</button>
         </div>
-        <p class="muted" id="ops-updated">Admin console for active orders, offer expiry countdowns, delay reasons, and online riders.</p>
+        <p class="muted" id="ops-updated">Active orders, offer countdowns, delay reasons, and online rider positions.</p>
 
         <div id="ops-live" class="sr-only" aria-live="polite"></div>
 
-        <div id="ops-alert" class="alert alert-error hidden" role="alert">
+        <div id="ops-alert" class="alert alert-error hidden section-gap" role="alert">
           <p id="ops-alert-text"></p>
           <div class="actions">
             <a class="btn btn-primary hidden" id="ops-signin-link" href="/signin">Sign in</a>
@@ -43,61 +46,89 @@
           </div>
         </div>
 
-        <div id="ops-summary" class="kv-list hidden">
-          <div class="kv-item">
-            <p class="kv-label">Active orders</p>
-            <p class="kv-value mono" id="ops-active-count"></p>
+        <div id="ops-summary" class="telemetry-strip section-gap hidden">
+          <div class="telemetry-cell">
+            <p class="telemetry-label">Active orders</p>
+            <p class="telemetry-value mono" id="ops-active-count"></p>
+            <p class="telemetry-sub">From GET /api/admin/overview</p>
           </div>
-          <div class="kv-item">
-            <p class="kv-label">Delayed orders</p>
-            <p class="kv-value mono" id="ops-delay-count"></p>
+          <div class="telemetry-cell">
+            <p class="telemetry-label">Delayed orders</p>
+            <p class="telemetry-value mono" id="ops-delay-count"></p>
+            <p class="telemetry-sub">From GET /api/admin/delays</p>
           </div>
-          <div class="kv-item">
-            <p class="kv-label">Online riders</p>
-            <p class="kv-value mono" id="ops-rider-count"></p>
+          <div class="telemetry-cell">
+            <p class="telemetry-label">Online riders</p>
+            <p class="telemetry-value mono" id="ops-rider-count"></p>
+            <p class="telemetry-sub">Seen within 60 seconds</p>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="panel span-12 hidden" id="ops-orders-panel" aria-labelledby="ops-orders-title">
-        <h2 id="ops-orders-title">Active orders</h2>
-        <p class="muted" id="ops-orders-empty">No active orders.</p>
+    <section class="band band-canvas band-compact hidden" id="ops-orders-panel" aria-labelledby="ops-orders-title">
+      <div class="container">
+        <div class="heading-bar">
+          <h2 id="ops-orders-title">Active orders</h2>
+        </div>
+
+        <div class="tab-row" role="group" aria-label="Filter active orders">
+          <button class="tab-btn" type="button" data-filter="all" aria-pressed="true" id="filter-all">All</button>
+          <button class="tab-btn" type="button" data-filter="delayed" aria-pressed="false" id="filter-delayed">Delayed</button>
+          <button class="tab-btn" type="button" data-filter="offer" aria-pressed="false" id="filter-offer">Pending offer</button>
+        </div>
+
+        <p class="muted hidden" id="ops-orders-empty">No orders match this view.</p>
         <div class="table-wrap hidden" id="ops-table-wrap">
-          <table class="data-table">
+          <table class="data-table stack-table">
             <thead>
               <tr>
                 <th scope="col">Order ID</th>
                 <th scope="col">Status</th>
                 <th scope="col">Payment</th>
                 <th scope="col">Assigned rider</th>
-                <th scope="col">Offer countdown</th>
+                <th scope="col" class="align-right">Offer</th>
                 <th scope="col">Delay reason</th>
               </tr>
             </thead>
             <tbody id="ops-tbody"></tbody>
           </table>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="panel span-12 hidden" id="ops-riders-panel" aria-labelledby="ops-riders-title">
+    <section class="band band-surface band-compact band-grow hidden" id="ops-riders-panel" aria-labelledby="ops-riders-title">
+      <div class="container">
         <h2 id="ops-riders-title">Online riders</h2>
-        <svg class="plot-svg" id="riders-plot" viewBox="0 0 640 280" role="img" aria-label="Plot of online rider coordinates from Redis GEO">
-          <rect x="0" y="0" width="640" height="280" fill="#FAF9F7" />
-          <line x1="40" y1="70" x2="600" y2="70" stroke="#DDD8D1" stroke-width="1" />
-          <line x1="40" y1="140" x2="600" y2="140" stroke="#DDD8D1" stroke-width="1" />
-          <line x1="40" y1="210" x2="600" y2="210" stroke="#DDD8D1" stroke-width="1" />
-          <g id="riders-layer"></g>
-        </svg>
-        <p class="muted section-gap" id="ops-riders-note">No online riders reported in Redis GEO.</p>
-      </section>
-    </div>
+        <div class="plot-frame">
+          <svg class="plot-svg" id="riders-plot" viewBox="0 0 640 280" role="img" aria-label="Plot of online rider coordinates from Redis GEO">
+            <rect x="0" y="0" width="640" height="280" fill="#FAF9F7" />
+            <line x1="48" y1="56" x2="592" y2="56" stroke="#DDD8D1" stroke-width="1" />
+            <line x1="48" y1="112" x2="592" y2="112" stroke="#DDD8D1" stroke-width="1" />
+            <line x1="48" y1="168" x2="592" y2="168" stroke="#DDD8D1" stroke-width="1" />
+            <line x1="48" y1="224" x2="592" y2="224" stroke="#DDD8D1" stroke-width="1" />
+            <line x1="184" y1="56" x2="184" y2="224" stroke="#DDD8D1" stroke-width="1" />
+            <line x1="320" y1="56" x2="320" y2="224" stroke="#DDD8D1" stroke-width="1" />
+            <line x1="456" y1="56" x2="456" y2="224" stroke="#DDD8D1" stroke-width="1" />
+            <g id="riders-layer"></g>
+          </svg>
+          <div class="plot-footer">
+            <span class="legend-item"><span class="legend-swatch swatch-rider" aria-hidden="true"></span>Online rider (Redis GEO)</span>
+            <span class="mono" id="ops-riders-note">No online riders reported in Redis GEO.</span>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <a class="footer-link" href="/privacy">Privacy Policy</a>
-      <a class="footer-link" href="/terms">Terms and Conditions</a>
-      <a class="footer-link" href="/docs">API docs</a>
+      <span class="footer-brand">Tomato Live</span>
+      <div class="footer-links">
+        <a class="footer-link" href="/privacy">Privacy Policy</a>
+        <a class="footer-link" href="/terms">Terms and Conditions</a>
+        <a class="footer-link" href="/docs">API docs</a>
+      </div>
     </div>
   </footer>
 

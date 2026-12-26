@@ -25,13 +25,21 @@
   </header>
 
   <main class="site-main" id="main-content">
-    <div class="container grid">
-      <section class="panel span-12" aria-labelledby="orders-title">
-        <div class="panel-heading-row">
-          <h1 id="orders-title">My orders</h1>
-          <button class="btn btn-sm" id="orders-refresh" type="button">Refresh</button>
+    <section class="band band-surface band-compact" aria-labelledby="orders-title">
+      <div class="container">
+        <div class="heading-bar">
+          <div>
+            <p class="eyebrow">ORDER LEDGER</p>
+            <h1 id="orders-title">My orders</h1>
+          </div>
+          <button class="btn" id="orders-refresh" type="button">Refresh</button>
         </div>
+        <p class="muted" id="orders-context">Showing orders visible to your authenticated account.</p>
+      </div>
+    </section>
 
+    <section class="band band-canvas band-compact band-grow" aria-label="Orders list">
+      <div class="container">
         <div id="orders-live" class="sr-only" aria-live="polite"></div>
         <div id="orders-state" class="muted">Loading orders...</div>
 
@@ -44,28 +52,31 @@
         </div>
 
         <div id="orders-table-wrap" class="table-wrap hidden">
-          <table class="data-table">
+          <table class="data-table stack-table">
             <thead>
               <tr>
                 <th scope="col">Order ID</th>
                 <th scope="col">Status</th>
-                <th scope="col">Total</th>
+                <th scope="col" class="align-right">Total</th>
                 <th scope="col">Placed</th>
-                <th scope="col">Action</th>
+                <th scope="col" class="align-right">Action</th>
               </tr>
             </thead>
             <tbody id="orders-tbody"></tbody>
           </table>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <a class="footer-link" href="/privacy">Privacy Policy</a>
-      <a class="footer-link" href="/terms">Terms and Conditions</a>
-      <a class="footer-link" href="/docs">API docs</a>
+      <span class="footer-brand">Tomato Live</span>
+      <div class="footer-links">
+        <a class="footer-link" href="/privacy">Privacy Policy</a>
+        <a class="footer-link" href="/terms">Terms and Conditions</a>
+        <a class="footer-link" href="/docs">API docs</a>
+      </div>
     </div>
   </footer>
 

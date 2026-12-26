@@ -19,11 +19,18 @@
   var ridersPanel = document.getElementById("ops-riders-panel");
   var ridersLayer = document.getElementById("riders-layer");
   var ridersNote = document.getElementById("ops-riders-note");
+  var filterAllBtn = document.getElementById("filter-all");
+  var filterDelayedBtn = document.getElementById("filter-delayed");
+  var filterOfferBtn = document.getElementById("filter-offer");
+  var filterButtons = [filterAllBtn, filterDelayedBtn, filterOfferBtn];
 
   var pollTimer = null;
   var tickTimer = null;
   var serverOffsetMs = 0;
   var stopped = false;
+  var activeFilter = "all";
+  var lastActiveOrders = [];
+  var lastDelayByOrderId = new Map();
 
   function showBlocked(message, showSignIn) {
     stopped = true;
@@ -94,13 +101,22 @@
 
     for (var j = 0; j < riders.length; j += 1) {
       var r = riders[j];
-      var x = Math.round(48 + ((r.lng - minLng) / lngSpan) * 544);
-      var y = Math.round(232 - ((r.lat - minLat) / latSpan) * 184);
+      var x = Math.round(56 + ((r.lng - minLng) / lngSpan) * 528);
+      var y = Math.round(224 - ((r.lat - minLat) / latSpan) * 168);
+
+      var ring = document.createElementNS(ns, "circle");
+      ring.setAttribute("cx", String(x));
+      ring.setAttribute("cy", String(y));
+      ring.setAttribute("r", "10");
+      ring.setAttribute("fill", "none");
+      ring.setAttribute("stroke", "#C8321F");
+      ring.setAttribute("stroke-width", "1.5");
+      ridersLayer.appendChild(ring);
 
       var dot = document.createElementNS(ns, "circle");
       dot.setAttribute("cx", String(x));
       dot.setAttribute("cy", String(y));
-      dot.setAttribute("r", "6");
+      dot.setAttribute("r", "5");
       dot.setAttribute("fill", "#C8321F");
 
       var title = document.createElementNS(ns, "title");
@@ -111,7 +127,7 @@
       if (riders.length <= 12) {
         var label = document.createElementNS(ns, "text");
         label.setAttribute("x", String(x));
-        label.setAttribute("y", String(Math.max(20, y - 12)));
+        label.setAttribute("y", String(Math.max(24, y - 16)));
         label.setAttribute("text-anchor", "middle");
         label.setAttribute("font-size", "14");
         label.setAttribute("fill", "#1C1B1A");
@@ -121,13 +137,43 @@
     }
 
     ridersNote.textContent =
-      "Bounds: lat " + minLat.toFixed(4) + " to " + maxLat.toFixed(4) +
-      ", lng " + minLng.toFixed(4) + " to " + maxLng.toFixed(4) + ".";
+      minLat.toFixed(4) + ", " + minLng.toFixed(4) + " to " + maxLat.toFixed(4) + ", " + maxLng.toFixed(4);
+  }
+
+  function updateFilterLabels(activeOrders, delayByOrderId) {
+    var delayedCount = 0;
+    var offerCount = 0;
+    for (var i = 0; i < activeOrders.length; i += 1) {
+      var order = activeOrders[i];
+      if (delayByOrderId.has(order.order_id)) {
+        delayedCount += 1;
+      }
+      if (order.pending_offer && order.pending_offer.expires_at) {
+        offerCount += 1;
+      }
+    }
+    filterAllBtn.textContent = "All (" + activeOrders.length + ")";
+    filterDelayedBtn.textContent = "Delayed (" + delayedCount + ")";
+    filterOfferBtn.textContent = "Pending offer (" + offerCount + ")";
   }
 
   function renderOrdersTable(activeOrders, delayByOrderId) {
+    updateFilterLabels(activeOrders, delayByOrderId);
+
+    var filtered = [];
+    for (var k = 0; k < activeOrders.length; k += 1) {
+      var candidate = activeOrders[k];
+      if (activeFilter === "delayed" && !delayByOrderId.has(candidate.order_id)) {
+        continue;
+      }
+      if (activeFilter === "offer" && !(candidate.pending_offer && candidate.pending_offer.expires_at)) {
+        continue;
+      }
+      filtered.push(candidate);
+    }
+
     tbody.textContent = "";
-    if (!Array.isArray(activeOrders) || activeOrders.length === 0) {
+    if (filtered.length === 0) {
       ordersEmpty.classList.remove("hidden");
       tableWrap.classList.add("hidden");
       return;
@@ -136,25 +182,30 @@
     ordersEmpty.classList.add("hidden");
     tableWrap.classList.remove("hidden");
 
-    for (var i = 0; i < activeOrders.length; i += 1) {
-      var order = activeOrders[i];
+    for (var i = 0; i < filtered.length; i += 1) {
+      var order = filtered[i];
       var tr = document.createElement("tr");
 
       var tdId = document.createElement("td");
-      var link = app.makeEl("a", "table-link mono", app.shortId(order.order_id));
+      tdId.setAttribute("data-label", "Order ID");
+      var link = app.makeEl("a", "table-link mono nowrap", app.shortId(order.order_id));
       link.setAttribute("href", "/orders/" + encodeURIComponent(order.order_id));
       tdId.appendChild(link);
 
       var tdStatus = document.createElement("td");
+      tdStatus.setAttribute("data-label", "Status");
       tdStatus.appendChild(app.makeEl("span", app.statusToneClass(order.status), order.status));
 
       var tdPayment = document.createElement("td");
+      tdPayment.setAttribute("data-label", "Payment");
       tdPayment.appendChild(app.makeEl("span", app.statusToneClass(order.payment_status), order.payment_status));
 
-      var tdRider = app.makeEl("td", "mono", order.rider_id ? app.shortId(order.rider_id) : "None");
+      var tdRider = app.makeEl("td", "mono nowrap", order.rider_id ? app.shortId(order.rider_id) : "None");
+      tdRider.setAttribute("data-label", "Assigned rider");
 
       var tdOffer = document.createElement("td");
-      tdOffer.className = "mono";
+      tdOffer.className = "mono nowrap align-right";
+      tdOffer.setAttribute("data-label", "Offer");
       if (order.pending_offer && order.pending_offer.expires_at) {
         tdOffer.setAttribute("data-offer-expires", order.pending_offer.expires_at);
         tdOffer.textContent = formatCountdown(order.pending_offer.expires_at);
@@ -165,6 +216,7 @@
       var delayEntry = delayByOrderId.get(order.order_id);
       var reason = delayEntry ? delayEntry.delay_reason : "NOT_DELAYED";
       var tdDelay = document.createElement("td");
+      tdDelay.setAttribute("data-label", "Delay reason");
       tdDelay.appendChild(app.makeEl("span", app.statusToneClass(reason), reason));
 
       tr.appendChild(tdId);
@@ -175,6 +227,18 @@
       tr.appendChild(tdDelay);
       tbody.appendChild(tr);
     }
+  }
+
+  for (var f = 0; f < filterButtons.length; f += 1) {
+    filterButtons[f].addEventListener("click", function (event) {
+      var next = event.currentTarget.getAttribute("data-filter") || "all";
+      activeFilter = next;
+      for (var m = 0; m < filterButtons.length; m += 1) {
+        var btn = filterButtons[m];
+        btn.setAttribute("aria-pressed", btn.getAttribute("data-filter") === activeFilter ? "true" : "false");
+      }
+      renderOrdersTable(lastActiveOrders, lastDelayByOrderId);
+    });
   }
 
   async function refreshOps() {
@@ -237,6 +301,9 @@
         delayByOrderId.set(delays[i].order_id, delays[i]);
       }
 
+      lastActiveOrders = activeOrders;
+      lastDelayByOrderId = delayByOrderId;
+
       alertBox.classList.add("hidden");
       summaryEl.classList.remove("hidden");
       ordersPanel.classList.remove("hidden");
@@ -250,7 +317,7 @@
       renderRidersPlot(onlineRiders);
 
       var stamp = overview.server_time ? app.formatTime(overview.server_time) : app.formatTime(new Date().toISOString());
-      updatedEl.textContent = "Last updated: " + stamp;
+      updatedEl.textContent = "Last updated: " + stamp + ". Polling every 5 seconds.";
       liveEl.textContent = activeOrders.length + " active orders, " + delays.length + " delayed, " + onlineRiders.length + " online riders.";
     } catch (_err) {
       alertBox.classList.remove("hidden");

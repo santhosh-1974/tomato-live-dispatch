@@ -116,15 +116,15 @@
 
   function statusToneClass(status) {
     if (status === "DELIVERED" || status === "PAID") {
-      return "status-text status-ok";
+      return "tag tag-ok";
     }
     if (status === "CANCELLED" || status === "RIDER_OFFLINE" || status === "OFFERS_TIMING_OUT" || status === "NO_RIDER_AVAILABLE") {
-      return "status-text status-alert";
+      return "tag tag-alert";
     }
     if (status === "PAYMENT_PENDING" || status === "RESTAURANT_SLOW" || status === "RIDER_SLOW" || status === "PENDING") {
-      return "status-text status-warn";
+      return "tag tag-warn";
     }
-    return "status-text";
+    return "tag";
   }
 
   function makeEl(tag, className, text) {
