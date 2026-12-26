@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tomato Live | Order dispatch and live tracking</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/favicon.svg" alt="" width="20" height="20" />
+        <span>Tomato Live</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="nav-link" href="/orders">My orders</a>
+        <a class="nav-link hidden" id="nav-ops-link" href="/ops">Operations</a>
+        <a class="nav-link" href="/docs">API docs</a>
+        <a class="nav-link" id="nav-auth-link" href="/signin">Sign in</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main" id="main-content">
+    <div class="container grid">
+      <section class="panel span-12" aria-labelledby="home-title">
+        <h1 id="home-title">Order dispatch and live tracking for food delivery.</h1>
+        <p class="lead">Ready orders are offered to the nearest free rider, and customers follow the delivery live.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/signin">Sign in</a>
+          <a class="btn" href="/docs">API docs</a>
+        </div>
+      </section>
+
+      <section class="panel span-12" aria-labelledby="flow-title">
+        <h2 id="flow-title">How an order moves</h2>
+        <ol class="flow-list">
+          <li>
+            <div>
+              <p class="flow-title">Placed</p>
+              <p class="flow-desc">The customer submits the order with an idempotency key and awaits payment confirmation.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <p class="flow-title">Accepted</p>
+              <p class="flow-desc">Once the signed payment webhook confirms payment, the restaurant accepts the order.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <p class="flow-title">Ready</p>
+              <p class="flow-desc">The restaurant marks the order ready and the dispatch worker offers it to the nearest eligible rider.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <p class="flow-title">Picked up</p>
+              <p class="flow-desc">The assigned rider accepts the offer before expiry, collects the food, and updates status to picked up.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <p class="flow-title">Delivered</p>
+              <p class="flow-desc">The assigned rider completes drop-off, releasing one capacity slot for the next order.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="footer-link" href="/privacy">Privacy Policy</a>
+      <a class="footer-link" href="/terms">Terms and Conditions</a>
+      <a class="footer-link" href="/docs">API docs</a>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My orders | Tomato Live</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/favicon.svg" alt="" width="20" height="20" />
+        <span>Tomato Live</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="nav-link" href="/orders" aria-current="page">My orders</a>
+        <a class="nav-link hidden" id="nav-ops-link" href="/ops">Operations</a>
+        <a class="nav-link" href="/docs">API docs</a>
+        <a class="nav-link" id="nav-auth-link" href="/signin">Sign in</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main" id="main-content">
+    <div class="container grid">
+      <section class="panel span-12" aria-labelledby="orders-title">
+        <div class="panel-heading-row">
+          <h1 id="orders-title">My orders</h1>
+          <button class="btn btn-sm" id="orders-refresh" type="button">Refresh</button>
+        </div>
+
+        <div id="orders-live" class="sr-only" aria-live="polite"></div>
+        <div id="orders-state" class="muted">Loading orders...</div>
+
+        <div id="orders-alert" class="alert alert-error hidden" role="alert">
+          <p id="orders-alert-text"></p>
+          <div class="actions">
+            <a class="btn btn-primary hidden" id="orders-signin-link" href="/signin">Sign in</a>
+            <button class="btn hidden" id="orders-retry-btn" type="button">Retry</button>
+          </div>
+        </div>
+
+        <div id="orders-table-wrap" class="table-wrap hidden">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Order ID</th>
+                <th scope="col">Status</th>
+                <th scope="col">Total</th>
+                <th scope="col">Placed</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="footer-link" href="/privacy">Privacy Policy</a>
+      <a class="footer-link" href="/terms">Terms and Conditions</a>
+      <a class="footer-link" href="/docs">API docs</a>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+  <script src="/orders.js"></script>
+</body>
+</html>

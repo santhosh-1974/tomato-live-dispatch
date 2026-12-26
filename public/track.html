@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Track order | Tomato Live</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/favicon.svg" alt="" width="20" height="20" />
+        <span>Tomato Live</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="nav-link" href="/orders">My orders</a>
+        <a class="nav-link hidden" id="nav-ops-link" href="/ops">Operations</a>
+        <a class="nav-link" href="/docs">API docs</a>
+        <a class="nav-link" id="nav-auth-link" href="/signin">Sign in</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main" id="main-content">
+    <div class="container grid">
+      <section class="panel span-12" aria-labelledby="track-title">
+        <div class="meta-bar">
+          <h1 id="track-title">Order <span class="mono" id="order-short-id"></span></h1>
+          <p class="small status-text" id="connection-line">Connection: connecting</p>
+        </div>
+
+        <div id="track-live" class="sr-only" aria-live="polite"></div>
+
+        <div id="track-alert" class="alert alert-error hidden" role="alert">
+          <p id="track-alert-text"></p>
+          <div class="actions">
+            <a class="btn btn-primary hidden" id="track-signin-link" href="/signin">Sign in</a>
+            <a class="btn" href="/orders">Back to My orders</a>
+          </div>
+        </div>
+
+        <div id="track-summary" class="kv-list hidden">
+          <div class="kv-item">
+            <p class="kv-label">Status</p>
+            <p class="kv-value" id="current-status">Loading</p>
+          </div>
+          <div class="kv-item">
+            <p class="kv-label">Estimated</p>
+            <p class="kv-value" id="eta-value">Pending</p>
+            <p class="muted" id="eta-basis"></p>
+          </div>
+          <div class="kv-item">
+            <p class="kv-label">Rider</p>
+            <p class="kv-value" id="rider-state">No rider yet</p>
+            <p class="muted mono" id="rider-id-text"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel span-5 hidden" id="timeline-panel" aria-labelledby="timeline-title">
+        <h2 id="timeline-title">Status timeline</h2>
+        <p class="muted" id="payment-line"></p>
+        <ol class="timeline" id="status-timeline"></ol>
+      </section>
+
+      <section class="panel span-7 hidden" id="map-panel" aria-labelledby="map-title">
+        <h2 id="map-title">Route plot</h2>
+        <svg class="plot-svg" id="route-plot" viewBox="0 0 480 280" role="img" aria-label="Order route plot showing restaurant, rider, and drop location">
+          <rect x="0" y="0" width="480" height="280" fill="#FAF9F7" />
+          <line x1="40" y1="70" x2="440" y2="70" stroke="#DDD8D1" stroke-width="1" />
+          <line x1="40" y1="140" x2="440" y2="140" stroke="#DDD8D1" stroke-width="1" />
+          <line x1="40" y1="210" x2="440" y2="210" stroke="#DDD8D1" stroke-width="1" />
+          <line id="route-line" x1="80" y1="140" x2="400" y2="140" stroke="#5C5955" stroke-width="2" />
+          <g id="rest-marker" transform="translate(80 140)">
+            <rect x="-8" y="-8" width="16" height="16" rx="4" fill="#1C1B1A" />
+            <text x="0" y="28" text-anchor="middle" font-size="14" fill="#1C1B1A">Restaurant</text>
+          </g>
+          <g id="drop-marker" transform="translate(400 140)">
+            <rect x="-8" y="-8" width="16" height="16" rx="4" fill="#1F6B3A" />
+            <text x="0" y="28" text-anchor="middle" font-size="14" fill="#1F6B3A">Drop</text>
+          </g>
+          <g id="rider-marker" class="rider-marker hidden" transform="translate(80 140)">
+            <circle cx="0" cy="0" r="8" fill="#C8321F" />
+            <text x="0" y="-16" text-anchor="middle" font-size="14" fill="#C8321F">Rider</text>
+          </g>
+        </svg>
+        <div class="plot-legend">
+          <span class="legend-item"><span class="legend-swatch swatch-rest" aria-hidden="true"></span>Restaurant</span>
+          <span class="legend-item"><span class="legend-swatch swatch-drop" aria-hidden="true"></span>Drop</span>
+          <span class="legend-item"><span class="legend-swatch swatch-rider" aria-hidden="true"></span>Rider</span>
+        </div>
+        <p class="muted section-gap" id="plot-note">Waiting for coordinates from the order snapshot.</p>
+      </section>
+
+      <section class="panel span-12 hidden" id="support-panel" aria-labelledby="support-title">
+        <h2 id="support-title">Ask about this order</h2>
+        <p class="muted">Example question: Where is my order right now?</p>
+        <form id="support-form" novalidate>
+          <div class="field">
+            <label for="support-question">Question</label>
+            <input id="support-question" name="question" type="text" maxlength="1000" required />
+          </div>
+          <button class="btn btn-primary" id="support-submit" type="submit">Ask support</button>
+        </form>
+        <div id="support-error" class="alert alert-error hidden section-gap" role="alert"></div>
+        <div id="support-answer" class="answer-box hidden" aria-live="polite">
+          <p id="support-answer-text"></p>
+          <p class="muted" id="support-answer-meta"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="footer-link" href="/privacy">Privacy Policy</a>
+      <a class="footer-link" href="/terms">Terms and Conditions</a>
+      <a class="footer-link" href="/docs">API docs</a>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+  <script src="/track.js"></script>
+</body>
+</html>

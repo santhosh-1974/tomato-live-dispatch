@@ -1,0 +1,12 @@
+# Rules for the coding agent
+- Read existing code and docs/ before changing anything.
+- Layers: controller (validate), service (rules), repository (SQL). TypeScript strict, no `any`.
+- Parameterised SQL only. Schema changes only through migrations.
+- Lock sequence in every transaction: order, offer, rider. Never call Redis, the queue or the LLM inside a DB transaction.
+- Publish events and queue jobs after commit.
+- Status changes go through one state machine function.
+- All errors use the shared format.
+- No secrets in code, tests, logs or history. Use .env.example placeholders.
+- Tests for races use real Postgres and Redis. Never weaken a test to pass.
+- UI and copy follow docs/UI_UX_BRIEF.md bans, including no em dashes.
+- No unrelated rewrites. Small commits with clear messages.

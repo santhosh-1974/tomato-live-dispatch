@@ -1,0 +1,276 @@
+(function () {
+  "use strict";
+
+  var app = window.TomatoApp;
+  var refreshBtn = document.getElementById("ops-refresh");
+  var updatedEl = document.getElementById("ops-updated");
+  var liveEl = document.getElementById("ops-live");
+  var alertBox = document.getElementById("ops-alert");
+  var alertText = document.getElementById("ops-alert-text");
+  var signInLink = document.getElementById("ops-signin-link");
+  var summaryEl = document.getElementById("ops-summary");
+  var activeCountEl = document.getElementById("ops-active-count");
+  var delayCountEl = document.getElementById("ops-delay-count");
+  var riderCountEl = document.getElementById("ops-rider-count");
+  var ordersPanel = document.getElementById("ops-orders-panel");
+  var ordersEmpty = document.getElementById("ops-orders-empty");
+  var tableWrap = document.getElementById("ops-table-wrap");
+  var tbody = document.getElementById("ops-tbody");
+  var ridersPanel = document.getElementById("ops-riders-panel");
+  var ridersLayer = document.getElementById("riders-layer");
+  var ridersNote = document.getElementById("ops-riders-note");
+
+  var pollTimer = null;
+  var tickTimer = null;
+  var serverOffsetMs = 0;
+  var stopped = false;
+
+  function showBlocked(message, showSignIn) {
+    stopped = true;
+    if (pollTimer) { window.clearInterval(pollTimer); pollTimer = null; }
+    if (tickTimer) { window.clearInterval(tickTimer); tickTimer = null; }
+    summaryEl.classList.add("hidden");
+    ordersPanel.classList.add("hidden");
+    ridersPanel.classList.add("hidden");
+    alertBox.classList.remove("hidden");
+    alertText.textContent = message;
+    if (showSignIn) {
+      signInLink.classList.remove("hidden");
+    } else {
+      signInLink.classList.add("hidden");
+    }
+    refreshBtn.disabled = true;
+  }
+
+  function formatCountdown(expiresAtIso) {
+    if (!expiresAtIso) {
+      return "None";
+    }
+    var expiresMs = new Date(expiresAtIso).getTime();
+    if (Number.isNaN(expiresMs)) {
+      return "Unknown";
+    }
+    var remainingSec = Math.ceil((expiresMs - (Date.now() + serverOffsetMs)) / 1000);
+    if (remainingSec <= 0) {
+      return "Expired";
+    }
+    return remainingSec + "s";
+  }
+
+  function updateCountdowns() {
+    var cells = tbody.querySelectorAll("[data-offer-expires]");
+    for (var i = 0; i < cells.length; i += 1) {
+      var cell = cells[i];
+      var exp = cell.getAttribute("data-offer-expires");
+      cell.textContent = formatCountdown(exp);
+    }
+  }
+
+  function renderRidersPlot(riders) {
+    while (ridersLayer.firstChild) {
+      ridersLayer.removeChild(ridersLayer.firstChild);
+    }
+
+    if (!Array.isArray(riders) || riders.length === 0) {
+      ridersNote.textContent = "No online riders reported in Redis GEO.";
+      return;
+    }
+
+    var minLat = riders[0].lat;
+    var maxLat = riders[0].lat;
+    var minLng = riders[0].lng;
+    var maxLng = riders[0].lng;
+
+    for (var i = 1; i < riders.length; i += 1) {
+      if (riders[i].lat < minLat) { minLat = riders[i].lat; }
+      if (riders[i].lat > maxLat) { maxLat = riders[i].lat; }
+      if (riders[i].lng < minLng) { minLng = riders[i].lng; }
+      if (riders[i].lng > maxLng) { maxLng = riders[i].lng; }
+    }
+
+    var latSpan = Math.max(maxLat - minLat, 0.004);
+    var lngSpan = Math.max(maxLng - minLng, 0.004);
+    var ns = "http://www.w3.org/2000/svg";
+
+    for (var j = 0; j < riders.length; j += 1) {
+      var r = riders[j];
+      var x = Math.round(48 + ((r.lng - minLng) / lngSpan) * 544);
+      var y = Math.round(232 - ((r.lat - minLat) / latSpan) * 184);
+
+      var dot = document.createElementNS(ns, "circle");
+      dot.setAttribute("cx", String(x));
+      dot.setAttribute("cy", String(y));
+      dot.setAttribute("r", "6");
+      dot.setAttribute("fill", "#C8321F");
+
+      var title = document.createElementNS(ns, "title");
+      title.textContent = "Rider " + app.shortId(r.id) + " (" + r.lat.toFixed(4) + ", " + r.lng.toFixed(4) + ")";
+      dot.appendChild(title);
+      ridersLayer.appendChild(dot);
+
+      if (riders.length <= 12) {
+        var label = document.createElementNS(ns, "text");
+        label.setAttribute("x", String(x));
+        label.setAttribute("y", String(Math.max(20, y - 12)));
+        label.setAttribute("text-anchor", "middle");
+        label.setAttribute("font-size", "14");
+        label.setAttribute("fill", "#1C1B1A");
+        label.textContent = app.shortId(r.id);
+        ridersLayer.appendChild(label);
+      }
+    }
+
+    ridersNote.textContent =
+      "Bounds: lat " + minLat.toFixed(4) + " to " + maxLat.toFixed(4) +
+      ", lng " + minLng.toFixed(4) + " to " + maxLng.toFixed(4) + ".";
+  }
+
+  function renderOrdersTable(activeOrders, delayByOrderId) {
+    tbody.textContent = "";
+    if (!Array.isArray(activeOrders) || activeOrders.length === 0) {
+      ordersEmpty.classList.remove("hidden");
+      tableWrap.classList.add("hidden");
+      return;
+    }
+
+    ordersEmpty.classList.add("hidden");
+    tableWrap.classList.remove("hidden");
+
+    for (var i = 0; i < activeOrders.length; i += 1) {
+      var order = activeOrders[i];
+      var tr = document.createElement("tr");
+
+      var tdId = document.createElement("td");
+      var link = app.makeEl("a", "table-link mono", app.shortId(order.order_id));
+      link.setAttribute("href", "/orders/" + encodeURIComponent(order.order_id));
+      tdId.appendChild(link);
+
+      var tdStatus = document.createElement("td");
+      tdStatus.appendChild(app.makeEl("span", app.statusToneClass(order.status), order.status));
+
+      var tdPayment = document.createElement("td");
+      tdPayment.appendChild(app.makeEl("span", app.statusToneClass(order.payment_status), order.payment_status));
+
+      var tdRider = app.makeEl("td", "mono", order.rider_id ? app.shortId(order.rider_id) : "None");
+
+      var tdOffer = document.createElement("td");
+      tdOffer.className = "mono";
+      if (order.pending_offer && order.pending_offer.expires_at) {
+        tdOffer.setAttribute("data-offer-expires", order.pending_offer.expires_at);
+        tdOffer.textContent = formatCountdown(order.pending_offer.expires_at);
+      } else {
+        tdOffer.textContent = "None";
+      }
+
+      var delayEntry = delayByOrderId.get(order.order_id);
+      var reason = delayEntry ? delayEntry.delay_reason : "NOT_DELAYED";
+      var tdDelay = document.createElement("td");
+      tdDelay.appendChild(app.makeEl("span", app.statusToneClass(reason), reason));
+
+      tr.appendChild(tdId);
+      tr.appendChild(tdStatus);
+      tr.appendChild(tdPayment);
+      tr.appendChild(tdRider);
+      tr.appendChild(tdOffer);
+      tr.appendChild(tdDelay);
+      tbody.appendChild(tr);
+    }
+  }
+
+  async function refreshOps() {
+    if (stopped) {
+      return;
+    }
+    var token = app.getToken();
+    if (!token) {
+      showBlocked("Sign in with an admin account to access Operations.", true);
+      return;
+    }
+
+    refreshBtn.disabled = true;
+
+    try {
+      var results = await Promise.all([
+        app.apiFetch("/api/admin/overview", { method: "GET" }),
+        app.apiFetch("/api/admin/delays", { method: "GET" }),
+      ]);
+      var overviewRes = results[0];
+      var delaysRes = results[1];
+
+      if (overviewRes.status === 401 || delaysRes.status === 401) {
+        app.clearSession();
+        showBlocked("Session expired. Please sign in again.", true);
+        return;
+      }
+
+      if (overviewRes.status === 403 || delaysRes.status === 403) {
+        showBlocked("Admin access is required for Operations.", false);
+        return;
+      }
+
+      if (!overviewRes.ok || !delaysRes.ok) {
+        alertBox.classList.remove("hidden");
+        alertText.textContent = "Could not refresh operations data. Retrying automatically.";
+        signInLink.classList.add("hidden");
+        return;
+      }
+
+      var overview = await app.readJsonSafe(overviewRes);
+      var delaysBody = await app.readJsonSafe(delaysRes);
+      if (!overview || !delaysBody) {
+        return;
+      }
+
+      if (overview.server_time) {
+        var serverMs = new Date(overview.server_time).getTime();
+        if (!Number.isNaN(serverMs)) {
+          serverOffsetMs = serverMs - Date.now();
+        }
+      }
+
+      var activeOrders = Array.isArray(overview.active_orders) ? overview.active_orders : [];
+      var onlineRiders = Array.isArray(overview.online_riders) ? overview.online_riders : [];
+      var delays = Array.isArray(delaysBody.delays) ? delaysBody.delays : [];
+
+      var delayByOrderId = new Map();
+      for (var i = 0; i < delays.length; i += 1) {
+        delayByOrderId.set(delays[i].order_id, delays[i]);
+      }
+
+      alertBox.classList.add("hidden");
+      summaryEl.classList.remove("hidden");
+      ordersPanel.classList.remove("hidden");
+      ridersPanel.classList.remove("hidden");
+
+      activeCountEl.textContent = String(activeOrders.length);
+      delayCountEl.textContent = String(delays.length);
+      riderCountEl.textContent = String(onlineRiders.length);
+
+      renderOrdersTable(activeOrders, delayByOrderId);
+      renderRidersPlot(onlineRiders);
+
+      var stamp = overview.server_time ? app.formatTime(overview.server_time) : app.formatTime(new Date().toISOString());
+      updatedEl.textContent = "Last updated: " + stamp;
+      liveEl.textContent = activeOrders.length + " active orders, " + delays.length + " delayed, " + onlineRiders.length + " online riders.";
+    } catch (_err) {
+      alertBox.classList.remove("hidden");
+      alertText.textContent = "Unable to reach the server. Retrying automatically.";
+      signInLink.classList.add("hidden");
+    } finally {
+      if (!stopped) {
+        refreshBtn.disabled = false;
+      }
+    }
+  }
+
+  refreshBtn.addEventListener("click", refreshOps);
+  refreshOps();
+  pollTimer = window.setInterval(refreshOps, 5000);
+  tickTimer = window.setInterval(updateCountdowns, 1000);
+
+  window.addEventListener("beforeunload", function () {
+    stopped = true;
+    if (pollTimer) { window.clearInterval(pollTimer); }
+    if (tickTimer) { window.clearInterval(tickTimer); }
+  });
+})();
