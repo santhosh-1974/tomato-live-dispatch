@@ -5,22 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Operations | Tomato Live</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script src="/theme.js"></script>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="/">
-        <img class="brand-mark" src="/favicon.svg" alt="" width="20" height="20" />
-        <span>Tomato Live</span>
-      </a>
-      <nav class="site-nav" aria-label="Primary">
-        <a class="nav-link" href="/orders">My orders</a>
-        <a class="nav-link" id="nav-ops-link" href="/ops" aria-current="page">Operations</a>
-        <a class="nav-link" href="/docs">API docs</a>
-        <a class="nav-link" id="nav-auth-link" href="/signin">Sign in</a>
-      </nav>
+      <div class="header-left">
+        <a class="brand" href="/">
+          <img class="brand-mark" src="/favicon.svg" alt="" width="24" height="24" />
+          <span>Tomato Live</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a class="nav-link" href="/orders">My orders</a>
+          <a class="nav-link" id="nav-ops-link" href="/ops" aria-current="page">Operations</a>
+          <a class="nav-link" href="/docs">API docs</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to dark mode"></button>
+        <div id="header-auth-area" class="header-right"></div>
+      </div>
     </div>
   </header>
 
@@ -34,7 +40,7 @@
           </div>
           <button class="btn" id="ops-refresh" type="button">Refresh</button>
         </div>
-        <p class="muted" id="ops-updated">Active orders, offer countdowns, delay reasons, and online rider positions.</p>
+        <p class="muted" id="ops-updated">Active orders, offer countdowns, delay reasons, online riders, and account provisioning.</p>
 
         <div id="ops-live" class="sr-only" aria-live="polite"></div>
 
@@ -72,14 +78,14 @@
           <h2 id="ops-orders-title">Active orders</h2>
         </div>
 
-        <div class="tab-row" role="group" aria-label="Filter active orders">
+        <div class="tab-row section-gap" role="group" aria-label="Filter active orders">
           <button class="tab-btn" type="button" data-filter="all" aria-pressed="true" id="filter-all">All</button>
           <button class="tab-btn" type="button" data-filter="delayed" aria-pressed="false" id="filter-delayed">Delayed</button>
           <button class="tab-btn" type="button" data-filter="offer" aria-pressed="false" id="filter-offer">Pending offer</button>
         </div>
 
-        <p class="muted hidden" id="ops-orders-empty">No orders match this view.</p>
-        <div class="table-wrap hidden" id="ops-table-wrap">
+        <p class="muted hidden section-gap" id="ops-orders-empty">No orders match this view.</p>
+        <div class="table-wrap hidden section-gap" id="ops-table-wrap">
           <table class="data-table stack-table">
             <thead>
               <tr>
@@ -97,25 +103,78 @@
       </div>
     </section>
 
-    <section class="band band-surface band-compact band-grow hidden" id="ops-riders-panel" aria-labelledby="ops-riders-title">
+    <section class="band band-surface band-compact hidden" id="ops-riders-panel" aria-labelledby="ops-riders-title">
       <div class="container">
         <h2 id="ops-riders-title">Online riders</h2>
         <div class="plot-frame">
           <svg class="plot-svg" id="riders-plot" viewBox="0 0 640 280" role="img" aria-label="Plot of online rider coordinates from Redis GEO">
-            <rect x="0" y="0" width="640" height="280" fill="#FAF9F7" />
-            <line x1="48" y1="56" x2="592" y2="56" stroke="#DDD8D1" stroke-width="1" />
-            <line x1="48" y1="112" x2="592" y2="112" stroke="#DDD8D1" stroke-width="1" />
-            <line x1="48" y1="168" x2="592" y2="168" stroke="#DDD8D1" stroke-width="1" />
-            <line x1="48" y1="224" x2="592" y2="224" stroke="#DDD8D1" stroke-width="1" />
-            <line x1="184" y1="56" x2="184" y2="224" stroke="#DDD8D1" stroke-width="1" />
-            <line x1="320" y1="56" x2="320" y2="224" stroke="#DDD8D1" stroke-width="1" />
-            <line x1="456" y1="56" x2="456" y2="224" stroke="#DDD8D1" stroke-width="1" />
+            <rect class="plot-bg" x="0" y="0" width="640" height="280" />
+            <line class="plot-grid" x1="48" y1="56" x2="592" y2="56" stroke-width="1" />
+            <line class="plot-grid" x1="48" y1="112" x2="592" y2="112" stroke-width="1" />
+            <line class="plot-grid" x1="48" y1="168" x2="592" y2="168" stroke-width="1" />
+            <line class="plot-grid" x1="48" y1="224" x2="592" y2="224" stroke-width="1" />
+            <line class="plot-grid" x1="184" y1="56" x2="184" y2="224" stroke-width="1" />
+            <line class="plot-grid" x1="320" y1="56" x2="320" y2="224" stroke-width="1" />
+            <line class="plot-grid" x1="456" y1="56" x2="456" y2="224" stroke-width="1" />
             <g id="riders-layer"></g>
           </svg>
           <div class="plot-footer">
             <span class="legend-item"><span class="legend-swatch swatch-rider" aria-hidden="true"></span>Online rider (Redis GEO)</span>
             <span class="mono" id="ops-riders-note">No online riders reported in Redis GEO.</span>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-canvas band-compact band-grow hidden" id="ops-users-panel" aria-labelledby="ops-users-title">
+      <div class="container">
+        <div class="card">
+          <h2 id="ops-users-title">Create rider or restaurant account</h2>
+          <p class="muted">Calls admin-only POST /api/admin/users. Public signup creates customers only.</p>
+          <div id="cu-error" class="alert alert-error hidden section-gap" role="alert"></div>
+          <form id="admin-create-user-form" class="section-gap" novalidate>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="cu-role">Role</label>
+                <select id="cu-role" required>
+                  <option value="rider">rider</option>
+                  <option value="restaurant">restaurant</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cu-name">Name</label>
+                <input id="cu-name" type="text" required />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="cu-email">Email</label>
+                <input id="cu-email" type="email" required />
+              </div>
+              <div class="field">
+                <label for="cu-password">Password (min 8 chars)</label>
+                <div class="password-wrap">
+                  <input id="cu-password" type="password" required />
+                  <button class="password-toggle" id="cu-password-toggle" type="button" aria-label="Show password"></button>
+                </div>
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="cu-lat">Latitude (optional)</label>
+                <input id="cu-lat" type="number" step="0.0001" />
+              </div>
+              <div class="field">
+                <label for="cu-lng">Longitude (optional)</label>
+                <input id="cu-lng" type="number" step="0.0001" />
+              </div>
+            </div>
+            <div class="field" id="cu-capacity-wrap">
+              <label for="cu-capacity">Rider capacity (1 to 20, default 2)</label>
+              <input id="cu-capacity" type="number" min="1" max="20" step="1" value="2" />
+            </div>
+            <button class="btn btn-primary" id="cu-submit" type="submit">Create account</button>
+          </form>
         </div>
       </div>
     </section>

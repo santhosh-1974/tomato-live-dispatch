@@ -19,10 +19,27 @@
   var ridersPanel = document.getElementById("ops-riders-panel");
   var ridersLayer = document.getElementById("riders-layer");
   var ridersNote = document.getElementById("ops-riders-note");
+  var usersPanel = document.getElementById("ops-users-panel");
+  var createUserForm = document.getElementById("admin-create-user-form");
+  var cuRole = document.getElementById("cu-role");
+  var cuCapacityWrap = document.getElementById("cu-capacity-wrap");
+  var cuPwInput = document.getElementById("cu-password");
+  var cuPwToggle = document.getElementById("cu-password-toggle");
+  var cuSubmit = document.getElementById("cu-submit");
+  var cuError = document.getElementById("cu-error");
   var filterAllBtn = document.getElementById("filter-all");
   var filterDelayedBtn = document.getElementById("filter-delayed");
   var filterOfferBtn = document.getElementById("filter-offer");
   var filterButtons = [filterAllBtn, filterDelayedBtn, filterOfferBtn];
+
+  if (cuPwToggle && cuPwInput) {
+    app.mountPasswordToggle(cuPwToggle, cuPwInput);
+  }
+  if (cuRole && cuCapacityWrap) {
+    cuRole.addEventListener("change", function () {
+      cuCapacityWrap.classList.toggle("hidden", cuRole.value !== "rider");
+    });
+  }
 
   var pollTimer = null;
   var tickTimer = null;
@@ -39,13 +56,10 @@
     summaryEl.classList.add("hidden");
     ordersPanel.classList.add("hidden");
     ridersPanel.classList.add("hidden");
+    if (usersPanel) { usersPanel.classList.add("hidden"); }
     alertBox.classList.remove("hidden");
     alertText.textContent = message;
-    if (showSignIn) {
-      signInLink.classList.remove("hidden");
-    } else {
-      signInLink.classList.add("hidden");
-    }
+    signInLink.classList.toggle("hidden", !showSignIn);
     refreshBtn.disabled = true;
   }
 
@@ -109,7 +123,7 @@
       ring.setAttribute("cy", String(y));
       ring.setAttribute("r", "10");
       ring.setAttribute("fill", "none");
-      ring.setAttribute("stroke", "#C8321F");
+      ring.setAttribute("stroke", "#EF4444");
       ring.setAttribute("stroke-width", "1.5");
       ridersLayer.appendChild(ring);
 
@@ -117,7 +131,7 @@
       dot.setAttribute("cx", String(x));
       dot.setAttribute("cy", String(y));
       dot.setAttribute("r", "5");
-      dot.setAttribute("fill", "#C8321F");
+      dot.setAttribute("fill", "#DC2626");
 
       var title = document.createElementNS(ns, "title");
       title.textContent = "Rider " + app.shortId(r.id) + " (" + r.lat.toFixed(4) + ", " + r.lng.toFixed(4) + ")";
@@ -130,7 +144,7 @@
         label.setAttribute("y", String(Math.max(24, y - 16)));
         label.setAttribute("text-anchor", "middle");
         label.setAttribute("font-size", "14");
-        label.setAttribute("fill", "#1C1B1A");
+        label.setAttribute("class", "plot-rest-label");
         label.textContent = app.shortId(r.id);
         ridersLayer.appendChild(label);
       }
@@ -241,6 +255,63 @@
     });
   }
 
+  if (createUserForm) {
+    createUserForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      cuError.classList.add("hidden");
+
+      var role = cuRole.value;
+      var name = document.getElementById("cu-name").value.trim();
+      var email = document.getElementById("cu-email").value.trim();
+      var password = cuPwInput.value;
+      var latRaw = document.getElementById("cu-lat").value.trim();
+      var lngRaw = document.getElementById("cu-lng").value.trim();
+      var capRaw = document.getElementById("cu-capacity").value.trim();
+
+      if (!name || !email || password.length < 8) {
+        cuError.textContent = "Enter name, email, and a password of at least 8 characters.";
+        cuError.classList.remove("hidden");
+        return;
+      }
+
+      var payload = { name: name, email: email, password: password, role: role };
+      if (latRaw !== "" && lngRaw !== "") {
+        payload.lat = Number(latRaw);
+        payload.lng = Number(lngRaw);
+      }
+      if (role === "rider" && capRaw !== "") {
+        payload.capacity = Math.round(Number(capRaw));
+      }
+
+      cuSubmit.disabled = true;
+      cuSubmit.textContent = "Creating...";
+
+      try {
+        var res = await app.apiFetch("/api/admin/users", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        var body = await app.readJsonSafe(res);
+        if (!res.ok) {
+          var msg = body && body.error && body.error.message ? body.error.message : "Could not create user.";
+          cuError.textContent = msg;
+          cuError.classList.remove("hidden");
+          return;
+        }
+        createUserForm.reset();
+        cuCapacityWrap.classList.toggle("hidden", cuRole.value !== "rider");
+        app.toast("Created " + role + " account for " + email + ".", "success");
+      } catch (_err) {
+        cuError.textContent = "Unable to reach the server.";
+        cuError.classList.remove("hidden");
+      } finally {
+        cuSubmit.disabled = false;
+        cuSubmit.textContent = "Create account";
+      }
+    });
+  }
+
   async function refreshOps() {
     if (stopped) {
       return;
@@ -308,6 +379,7 @@
       summaryEl.classList.remove("hidden");
       ordersPanel.classList.remove("hidden");
       ridersPanel.classList.remove("hidden");
+      if (usersPanel) { usersPanel.classList.remove("hidden"); }
 
       activeCountEl.textContent = String(activeOrders.length);
       delayCountEl.textContent = String(delays.length);

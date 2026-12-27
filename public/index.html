@@ -5,22 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Tomato Live | Order dispatch and live tracking</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script src="/theme.js"></script>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="/">
-        <img class="brand-mark" src="/favicon.svg" alt="" width="20" height="20" />
-        <span>Tomato Live</span>
-      </a>
-      <nav class="site-nav" aria-label="Primary">
-        <a class="nav-link" href="/orders">My orders</a>
-        <a class="nav-link hidden" id="nav-ops-link" href="/ops">Operations</a>
-        <a class="nav-link" href="/docs">API docs</a>
-        <a class="nav-link" id="nav-auth-link" href="/signin">Sign in</a>
-      </nav>
+      <div class="header-left">
+        <a class="brand" href="/">
+          <img class="brand-mark" src="/favicon.svg" alt="" width="24" height="24" />
+          <span>Tomato Live</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a class="nav-link" href="/orders">My orders</a>
+          <a class="nav-link hidden" id="nav-ops-link" href="/ops">Operations</a>
+          <a class="nav-link" href="/docs">API docs</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to dark mode"></button>
+        <div id="header-auth-area" class="header-right"></div>
+      </div>
     </div>
   </header>
 
@@ -33,7 +39,8 @@
           <p class="lead">Ready orders are offered to the nearest free rider, and customers follow the delivery live.</p>
           <div class="actions">
             <a class="btn btn-primary" href="/signin">Sign in</a>
-            <a class="btn" href="/docs">API docs</a>
+            <a class="btn" href="/signin?mode=signup">Create account</a>
+            <a class="btn btn-subtle" href="/docs">API docs</a>
           </div>
           <dl class="spec-list section-gap">
             <div class="spec-row">
@@ -103,11 +110,11 @@
           </a>
           <a class="quick-link-item" href="/orders">
             <span class="quick-link-title">My orders</span>
-            <span class="quick-link-desc">Review orders scoped to your role.</span>
+            <span class="quick-link-desc">Place orders and track status live.</span>
           </a>
           <a class="quick-link-item" href="/ops">
             <span class="quick-link-title">Operations</span>
-            <span class="quick-link-desc">Admin active orders and rider plot.</span>
+            <span class="quick-link-desc">Admin orders, riders, and accounts.</span>
           </a>
           <a class="quick-link-item" href="/docs">
             <span class="quick-link-title">API docs</span>

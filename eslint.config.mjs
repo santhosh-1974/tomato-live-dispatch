@@ -32,6 +32,8 @@ export default tseslint.config(
         window: "readonly",
         document: "readonly",
         sessionStorage: "readonly",
+        localStorage: "readonly",
+        URLSearchParams: "readonly",
         fetch: "readonly",
         Headers: "readonly",
         TextDecoder: "readonly",

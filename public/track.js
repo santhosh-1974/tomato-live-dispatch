@@ -18,6 +18,7 @@
   var supportPanel = document.getElementById("support-panel");
   var currentStatusEl = document.getElementById("current-status");
   var paymentLineEl = document.getElementById("payment-line");
+  var actionsBarEl = document.getElementById("track-actions");
   var etaValueEl = document.getElementById("eta-value");
   var etaBasisEl = document.getElementById("eta-basis");
   var riderStateEl = document.getElementById("rider-state");
@@ -246,6 +247,69 @@
     }
 
     liveEl.textContent = "Order status is now " + status;
+    renderTrackActions(status, riderId, paymentStatus);
+  }
+
+  function renderTrackActions(status, riderId, paymentStatus) {
+    if (!actionsBarEl) {
+      return;
+    }
+    actionsBarEl.textContent = "";
+    var user = app.getUser();
+    if (!user) {
+      return;
+    }
+    var list = [];
+    if (user.role === "customer" && status === "PLACED") {
+      list.push({ status: "CANCELLED", label: "Cancel order", cls: "btn btn-danger" });
+    } else if (user.role === "restaurant") {
+      if (status === "PLACED" && paymentStatus === "PAID") {
+        list.push({ status: "ACCEPTED", label: "Accept order", cls: "btn btn-primary" });
+      }
+      if (status === "ACCEPTED") {
+        list.push({ status: "READY", label: "Mark ready", cls: "btn btn-primary" });
+      }
+      if (status === "PLACED" || status === "ACCEPTED" || status === "READY") {
+        list.push({ status: "CANCELLED", label: "Cancel order", cls: "btn btn-danger" });
+      }
+    } else if (user.role === "rider" && riderId === user.id) {
+      if (status === "READY") {
+        list.push({ status: "PICKED_UP", label: "Mark picked up", cls: "btn btn-primary" });
+      }
+      if (status === "PICKED_UP") {
+        list.push({ status: "DELIVERED", label: "Mark delivered", cls: "btn btn-primary" });
+      }
+    } else if (user.role === "admin" && status !== "DELIVERED" && status !== "CANCELLED") {
+      list.push({ status: "CANCELLED", label: "Cancel order", cls: "btn btn-danger" });
+    }
+
+    for (var i = 0; i < list.length; i += 1) {
+      (function (act) {
+        var btn = app.makeEl("button", act.cls, act.label);
+        btn.type = "button";
+        btn.addEventListener("click", async function () {
+          btn.disabled = true;
+          try {
+            var res = await app.apiFetch("/api/orders/" + encodeURIComponent(orderId) + "/status", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ status: act.status }),
+            });
+            var body = await app.readJsonSafe(res);
+            if (!res.ok) {
+              app.toast(body && body.error && body.error.message ? body.error.message : "Status update failed.", "error");
+              return;
+            }
+            app.toast("Order updated to " + act.status + ".", "success");
+          } catch (_err) {
+            app.toast("Unable to reach server.", "error");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+        actionsBarEl.appendChild(btn);
+      })(list[i]);
+    }
   }
 
   function handleSseEvent(eventName, payload) {

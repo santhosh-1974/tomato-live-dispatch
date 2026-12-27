@@ -5,22 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Track order | Tomato Live</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script src="/theme.js"></script>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="/">
-        <img class="brand-mark" src="/favicon.svg" alt="" width="20" height="20" />
-        <span>Tomato Live</span>
-      </a>
-      <nav class="site-nav" aria-label="Primary">
-        <a class="nav-link" href="/orders">My orders</a>
-        <a class="nav-link hidden" id="nav-ops-link" href="/ops">Operations</a>
-        <a class="nav-link" href="/docs">API docs</a>
-        <a class="nav-link" id="nav-auth-link" href="/signin">Sign in</a>
-      </nav>
+      <div class="header-left">
+        <a class="brand" href="/">
+          <img class="brand-mark" src="/favicon.svg" alt="" width="24" height="24" />
+          <span>Tomato Live</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a class="nav-link" href="/orders">My orders</a>
+          <a class="nav-link hidden" id="nav-ops-link" href="/ops">Operations</a>
+          <a class="nav-link" href="/docs">API docs</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to dark mode"></button>
+        <div id="header-auth-area" class="header-right"></div>
+      </div>
     </div>
   </header>
 
@@ -32,7 +38,10 @@
             <p class="eyebrow">LIVE TRACKING</p>
             <h1 id="track-title">Order <span class="mono" id="order-short-id"></span></h1>
           </div>
-          <p class="conn-line" id="connection-line">Connection: connecting</p>
+          <div class="action-strip">
+            <p class="conn-line" id="connection-line">Connection: connecting</p>
+            <div id="track-actions" class="action-strip"></div>
+          </div>
         </div>
 
         <div id="track-live" class="sr-only" aria-live="polite"></div>
@@ -52,7 +61,7 @@
             <p class="telemetry-sub" id="payment-line"></p>
           </div>
           <div class="telemetry-cell">
-            <p class="telemetry-label">Estimated</p>
+            <p class="telemetry-label">ETA</p>
             <p class="telemetry-value" id="eta-value">Pending</p>
             <p class="telemetry-sub" id="eta-basis"></p>
           </div>
@@ -71,27 +80,27 @@
           <h2 id="map-title">Route plot</h2>
           <div class="plot-frame">
             <svg class="plot-svg" id="route-plot" viewBox="0 0 480 280" role="img" aria-label="Order route plot showing restaurant, rider, and drop location">
-              <rect x="0" y="0" width="480" height="280" fill="#FAF9F7" />
-              <line x1="48" y1="56" x2="432" y2="56" stroke="#DDD8D1" stroke-width="1" />
-              <line x1="48" y1="112" x2="432" y2="112" stroke="#DDD8D1" stroke-width="1" />
-              <line x1="48" y1="168" x2="432" y2="168" stroke="#DDD8D1" stroke-width="1" />
-              <line x1="48" y1="224" x2="432" y2="224" stroke="#DDD8D1" stroke-width="1" />
-              <line x1="144" y1="56" x2="144" y2="224" stroke="#DDD8D1" stroke-width="1" />
-              <line x1="240" y1="56" x2="240" y2="224" stroke="#DDD8D1" stroke-width="1" />
-              <line x1="336" y1="56" x2="336" y2="224" stroke="#DDD8D1" stroke-width="1" />
-              <line id="route-line" x1="80" y1="140" x2="400" y2="140" stroke="#5C5955" stroke-width="2" stroke-dasharray="4 4" />
+              <rect class="plot-bg" x="0" y="0" width="480" height="280" />
+              <line class="plot-grid" x1="48" y1="56" x2="432" y2="56" stroke-width="1" />
+              <line class="plot-grid" x1="48" y1="112" x2="432" y2="112" stroke-width="1" />
+              <line class="plot-grid" x1="48" y1="168" x2="432" y2="168" stroke-width="1" />
+              <line class="plot-grid" x1="48" y1="224" x2="432" y2="224" stroke-width="1" />
+              <line class="plot-grid" x1="144" y1="56" x2="144" y2="224" stroke-width="1" />
+              <line class="plot-grid" x1="240" y1="56" x2="240" y2="224" stroke-width="1" />
+              <line class="plot-grid" x1="336" y1="56" x2="336" y2="224" stroke-width="1" />
+              <line id="route-line" x1="80" y1="140" x2="400" y2="140" stroke="#71717A" stroke-width="2" stroke-dasharray="4 4" />
               <g id="rest-marker" transform="translate(80 140)">
-                <rect x="-8" y="-8" width="16" height="16" rx="4" fill="#1C1B1A" />
-                <text x="0" y="28" text-anchor="middle" font-size="14" fill="#1C1B1A">Restaurant</text>
+                <rect class="plot-rest-rect" x="-8" y="-8" width="16" height="16" rx="4" stroke-width="1" />
+                <text class="plot-rest-label" x="0" y="28" text-anchor="middle" font-size="14">Restaurant</text>
               </g>
               <g id="drop-marker" transform="translate(400 140)">
-                <rect x="-8" y="-8" width="16" height="16" rx="4" fill="#1F6B3A" />
-                <text x="0" y="28" text-anchor="middle" font-size="14" fill="#1F6B3A">Drop</text>
+                <rect class="plot-drop-rect" x="-8" y="-8" width="16" height="16" rx="4" />
+                <text class="plot-drop-label" x="0" y="28" text-anchor="middle" font-size="14">Drop</text>
               </g>
               <g id="rider-marker" class="rider-marker hidden" transform="translate(80 140)">
-                <circle cx="0" cy="0" r="12" fill="none" stroke="#C8321F" stroke-width="2" />
-                <circle cx="0" cy="0" r="6" fill="#C8321F" />
-                <text x="0" y="-18" text-anchor="middle" font-size="14" fill="#C8321F">Rider</text>
+                <circle class="plot-rider-ring" cx="0" cy="0" r="12" fill="none" stroke-width="2" />
+                <circle class="plot-rider-dot" cx="0" cy="0" r="6" />
+                <text class="plot-rider-label" x="0" y="-18" text-anchor="middle" font-size="14">Rider</text>
               </g>
             </svg>
             <div class="plot-footer">

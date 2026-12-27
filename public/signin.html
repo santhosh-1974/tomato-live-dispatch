@@ -5,84 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Sign in | Tomato Live</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script src="/theme.js"></script>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="/">
-        <img class="brand-mark" src="/favicon.svg" alt="" width="20" height="20" />
-        <span>Tomato Live</span>
-      </a>
-      <nav class="site-nav" aria-label="Primary">
-        <a class="nav-link" href="/orders">My orders</a>
-        <a class="nav-link hidden" id="nav-ops-link" href="/ops">Operations</a>
-        <a class="nav-link" href="/docs">API docs</a>
-        <a class="nav-link" id="nav-auth-link" href="/signin" aria-current="page">Sign in</a>
-      </nav>
+      <div class="header-left">
+        <a class="brand" href="/">
+          <img class="brand-mark" src="/favicon.svg" alt="" width="24" height="24" />
+          <span>Tomato Live</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a class="nav-link" href="/orders">My orders</a>
+          <a class="nav-link hidden" id="nav-ops-link" href="/ops">Operations</a>
+          <a class="nav-link" href="/docs">API docs</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to dark mode"></button>
+        <div id="header-auth-area" class="header-right"></div>
+      </div>
     </div>
   </header>
 
   <main class="site-main" id="main-content">
-    <section class="band band-surface band-flush band-grow" aria-labelledby="signin-title">
-      <div class="container grid grid-ruled">
-        <div class="span-5 split-left">
-          <p class="eyebrow">AUTHENTICATION</p>
-          <h1 id="signin-title">Sign in</h1>
-          <p class="lead">Tokens stay in memory and sessionStorage for this browser tab only.</p>
-          <div id="signin-error" class="alert alert-error hidden section-gap" role="alert"></div>
-          <form id="signin-form" class="section-gap" novalidate>
-            <div class="field">
-              <label for="email">Email</label>
-              <input id="email" name="email" type="email" autocomplete="email" required />
-            </div>
-            <div class="field">
-              <label for="password">Password</label>
-              <input id="password" name="password" type="password" autocomplete="current-password" required />
-            </div>
-            <button class="btn btn-primary btn-block" id="signin-submit" type="submit">Sign in</button>
-          </form>
-        </div>
-
-        <div class="span-7 split-right" aria-labelledby="permissions-title">
-          <p class="eyebrow">ACCESS MATRIX</p>
-          <h2 id="permissions-title">Role permissions</h2>
-          <p class="muted">Every route enforces role and ownership checks on the server. Offered riders cannot read an order until accepted.</p>
-          <div class="table-wrap section-gap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th scope="col">Role</th>
-                  <th scope="col">Orders</th>
-                  <th scope="col">Default view</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="mono nowrap">customer</td>
-                  <td>Read, track, and ask support on own orders</td>
-                  <td class="mono nowrap"><a class="inline-link" href="/orders">/orders</a></td>
-                </tr>
-                <tr>
-                  <td class="mono nowrap">restaurant</td>
-                  <td>Read own orders, accept paid orders, mark ready</td>
-                  <td class="mono nowrap"><a class="inline-link" href="/orders">/orders</a></td>
-                </tr>
-                <tr>
-                  <td class="mono nowrap">rider</td>
-                  <td>Read assigned orders, send location, accept offers</td>
-                  <td class="mono nowrap"><a class="inline-link" href="/orders">/orders</a></td>
-                </tr>
-                <tr>
-                  <td class="mono nowrap">admin</td>
-                  <td>Monitor active orders, delays, and online riders</td>
-                  <td class="mono nowrap"><a class="inline-link" href="/ops">/ops</a></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+    <section class="band band-canvas band-grow" aria-label="Sign in and account creation">
+      <div class="container">
+        <div class="auth-shell" id="auth-root"></div>
       </div>
     </section>
   </main>
@@ -99,6 +50,7 @@
   </footer>
 
   <script src="/app.js"></script>
+  <script src="/auth.js"></script>
   <script src="/signin.js"></script>
 </body>
 </html>
