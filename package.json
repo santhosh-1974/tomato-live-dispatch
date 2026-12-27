@@ -12,6 +12,8 @@
     "start": "node dist/server.js",
     "migrate": "node dist/db/migrate.js",
     "migrate:dev": "tsx src/db/migrate.ts",
+    "seed": "node dist/db/seed.js",
+    "seed:dev": "tsx src/db/seed.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",

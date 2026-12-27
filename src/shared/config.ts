@@ -24,6 +24,7 @@ const envSchema = z.object({
     .transform((value) => value === "true"),
   ADMIN_EMAIL: optionalString,
   ADMIN_PASSWORD: optionalString,
+  SEED_DEMO_PASSWORD: optionalString,
   LLM_BASE_URL: optionalUrl,
   LLM_API_KEY: optionalString,
   LLM_MODEL: optionalString,

@@ -86,29 +86,27 @@ export const openApiSpec = {
     },
     "/api/auth/register": {
       post: {
-        summary: "Register customer, restaurant, or rider (admin blocked)",
+        summary: "Register a customer account (ignores any role field in body)",
         requestBody: {
           required: true,
           content: {
             "application/json": {
               schema: {
                 type: "object",
-                required: ["name", "email", "password", "role"],
+                required: ["name", "email", "password"],
                 properties: {
                   name: { type: "string" },
                   email: { type: "string", format: "email" },
                   password: { type: "string", minLength: 8 },
-                  role: { type: "string", enum: ["customer", "restaurant", "rider"] },
                   lat: { type: "number" },
                   lng: { type: "number" },
-                  capacity: { type: "integer", minimum: 1 },
                 },
               },
             },
           },
         },
         responses: {
-          "201": { description: "User created with JWT token" },
+          "201": { description: "Customer created with JWT token" },
           "400": { description: "Validation error" },
           "409": { description: "Email already exists" },
         },
@@ -418,6 +416,38 @@ export const openApiSpec = {
         responses: {
           "200": { description: "Server time, active orders, and online riders from Redis GEO" },
           "403": { description: "Forbidden" },
+        },
+      },
+    },
+    "/api/admin/users": {
+      post: {
+        summary: "Create a rider or restaurant account (admin only)",
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["name", "email", "password", "role"],
+                properties: {
+                  name: { type: "string" },
+                  email: { type: "string", format: "email" },
+                  password: { type: "string", minLength: 8 },
+                  role: { type: "string", enum: ["rider", "restaurant"] },
+                  lat: { type: "number" },
+                  lng: { type: "number" },
+                  capacity: { type: "integer", minimum: 1, maximum: 20 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "201": { description: "Created rider or restaurant user" },
+          "400": { description: "Validation error" },
+          "403": { description: "Forbidden" },
+          "409": { description: "Email already exists" },
         },
       },
     },

@@ -9,6 +9,7 @@ import {
   getUsersCoordsByIds,
   listActiveOrdersForDelayCheck,
 } from "../support/support.repository.js";
+import { createManagedUser, type CreateManagedUserInput, type ManagedUserDto } from "../auth/auth.service.js";
 import { listActiveOrdersWithPendingOffer } from "./admin.repository.js";
 
 export interface DelayedOrderEntry {
@@ -252,4 +253,11 @@ export async function getAdminOverview(
     active_orders: activeOrders,
     online_riders: onlineRiders,
   };
+}
+
+export async function createAdminUser(
+  pool: pg.Pool,
+  input: CreateManagedUserInput,
+): Promise<ManagedUserDto> {
+  return createManagedUser(pool, input);
 }

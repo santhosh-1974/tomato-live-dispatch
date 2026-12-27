@@ -8,16 +8,22 @@ Live: [url]  API docs: [url]/docs
     docker compose up -d
     npm install
     npm run migrate
+    npm run seed
     npm run dev
     npm test
     npm run simulate
 
 ## Test logins (demo data only)
+Set `SEED_DEMO_PASSWORD` (at least 8 characters) in your environment before running `npm run seed`. Admin credentials come from `ADMIN_EMAIL` and `ADMIN_PASSWORD` and are not published here.
+
 | Role | Email | Password |
 |---|---|---|
-| Customer | [add after seeding] | |
-| Restaurant | [add after seeding] | |
-| Rider | [add after seeding] | |
+| Customer | `customer@tomato.local` | value of `SEED_DEMO_PASSWORD` |
+| Restaurant 1 (Indiranagar Kitchen) | `restaurant1@tomato.local` | value of `SEED_DEMO_PASSWORD` |
+| Restaurant 2 (Koramangala Kitchen) | `restaurant2@tomato.local` | value of `SEED_DEMO_PASSWORD` |
+| Rider 1 (capacity 2) | `rider1@tomato.local` | value of `SEED_DEMO_PASSWORD` |
+| Rider 2 (capacity 2) | `rider2@tomato.local` | value of `SEED_DEMO_PASSWORD` |
+| Rider 3 (capacity 2) | `rider3@tomato.local` | value of `SEED_DEMO_PASSWORD` |
 
 ## Feature status
 All source code, SQL migrations, Render Blueprint (`render.yaml`), simulator, OpenAPI docs, plain `/public` web frontend, and test suites for Phases 0 through 8 are implemented and verified locally against real PostgreSQL 16 and Redis 7 (`npm run typecheck`, `npm run lint`, `npm run build`, `npm run migrate`, `npm test` 7/7 files and 17/17 tests including 20 consecutive race runs, `npm run simulate -- --riders=100 --orders=200` with 200/200 delivered and 0 violations, banned-pattern scan 0 hits across 17 files, and headless Chrome screenshots at 360px, 768px, and 1280px with 0 horizontal overflow and 0 console errors). Remaining: 300-order 2-minute simulator check if desired, legal page operator name/email/retention date, `gitleaks` scan, and Render deployment with live link verification.
@@ -40,6 +46,7 @@ All source code, SQL migrations, Render Blueprint (`render.yaml`), simulator, Op
 ## AI usage log
 | Date | Tool | Used for | What I checked or changed |
 |---|---|---|---|
+| 2026-12-27 | Antigravity | Added idempotent `npm run seed` (`SEED_DEMO_PASSWORD` + `ADMIN_EMAIL`/`ADMIN_PASSWORD`), wired post-migrate seed in `render.yaml`, restricted `POST /api/auth/register` to customers only (ignoring any `role` in body), added admin-only `POST /api/admin/users` for riders and restaurants, updated OpenAPI/API docs/README non-admin logins, and added role escalation + repeated seeding tests | Verified `typecheck`, `lint`, `build` exit 0, `auth-eval` (5/5), `orders` (2/2), `batching-ratelimit` (5/5), and 2 consecutive CLI `npm run seed` runs (`created=6, skipped=0` then `created=0, skipped=6`) on isolated `tomato_test` |
 | 2026-12-26 | Antigravity | Redesigned `/public` UI into flat hairline-ruled dispatch/manifest layouts (removed floating boxes, rebuilt geometric SVG favicon, added asymmetric splits on `/`, `/signin`, `/privacy`, `/terms`, stacked mobile rows, `/ops` filter tabs, grouped `/docs`) | Passed strict banned-pattern scan (0 hits across 17 files), `typecheck`, `lint`, `build`, `batching-ratelimit.test.ts` (5/5), and headless Chrome verification across 360px/768px/1280px (0 overflow, 0 console errors); fixed split-column divider padding cascade and mobile `/docs` path wrapping |
 | 2026-12-26 | Antigravity | Deleted old `src/web/pages.ts`, rebuilt plain HTML/CSS/JS frontend under `/public`, added `GET /api/admin/overview`, wired `/docs` and HTML 404, added browser ESLint rules, verified with tests, banned-pattern scan, and headless Chrome screenshots | Verified 0 banned-pattern hits across 17 frontend files, `typecheck`/`lint`/`build` exit 0, 7/7 test suites (17/17 tests; isolated `tomato_test` DB + Redis DB 1 used for 20x race suite while `npm run dev` ran concurrently), fixed 360px CSS Grid overflow (`min-width: 0`) and `/ops.` inline-link spacing after inspecting screenshots, verified 0 overflow at 360/768/1280px and 0 console errors |
 | 2026-12-26 | Antigravity | Unblocked Compose port conflicts, fixed test/SSE bugs, ran full Postgres/Redis tests and simulator | Parameterized `docker-compose.yml` host ports (defaults `5433`/`6379`; local `.env` set to `5435`/`6380`), applied `001_init.sql`, fixed atomic SSE frame write + `\n\n` test wait, seeded real admin in `orders.test.ts`, raised 20x race test timeout to 180s; verified `typecheck`/`lint`/`build` exit 0, `npm test` 7/7 files (16/16 tests), and simulator 200/200 delivered with 0 violations |

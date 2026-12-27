@@ -13,9 +13,37 @@ export interface RegisterInput {
   name: string;
   email: string;
   password: string;
-  role: Exclude<UserRole, "admin">;
   lat?: number;
   lng?: number;
+}
+
+export interface CreateManagedUserInput {
+  name: string;
+  email: string;
+  password: string;
+  role: "rider" | "restaurant";
+  lat?: number;
+  lng?: number;
+  capacity?: number;
+}
+
+export interface ManagedUserDto {
+  id: string;
+  name: string;
+  email: string | null;
+  role: "rider" | "restaurant";
+  lat: number | null;
+  lng: number | null;
+  capacity?: number;
+}
+
+export interface SeedAccountInput {
+  name: string;
+  email: string;
+  password: string;
+  role: UserRole;
+  lat: number | null;
+  lng: number | null;
   capacity?: number;
 }
 
@@ -46,17 +74,13 @@ export async function registerUser(
 
     const created = await insertUser(client, {
       id,
-      role: input.role,
+      role: "customer",
       name: input.name.trim(),
       email,
       passwordHash,
       lat: input.lat ?? null,
       lng: input.lng ?? null,
     });
-
-    if (input.role === "rider") {
-      await insertRider(client, created.id, input.capacity ?? 2);
-    }
 
     return created;
   });
@@ -102,6 +126,81 @@ export async function loginUser(
   };
 }
 
+export async function createManagedUser(
+  pool: pg.Pool,
+  input: CreateManagedUserInput,
+): Promise<ManagedUserDto> {
+  const email = input.email.trim().toLowerCase();
+  const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
+  const id = crypto.randomUUID();
+  const riderCapacity = input.role === "rider" ? (input.capacity ?? 2) : undefined;
+
+  const user = await withTransaction(pool, async (client) => {
+    const existing = await findUserByEmail(client, email);
+    if (existing) {
+      throw new AppError(409, "EMAIL_EXISTS", "An account with this email already exists");
+    }
+
+    const created = await insertUser(client, {
+      id,
+      role: input.role,
+      name: input.name.trim(),
+      email,
+      passwordHash,
+      lat: input.lat ?? null,
+      lng: input.lng ?? null,
+    });
+
+    if (input.role === "rider" && riderCapacity !== undefined) {
+      await insertRider(client, created.id, riderCapacity);
+    }
+
+    return created;
+  });
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: input.role,
+    lat: user.lat,
+    lng: user.lng,
+    ...(riderCapacity !== undefined ? { capacity: riderCapacity } : {}),
+  };
+}
+
+export async function ensureSeededUser(
+  pool: pg.Pool,
+  input: SeedAccountInput,
+): Promise<boolean> {
+  const email = input.email.trim().toLowerCase();
+  const existing = await findUserByEmail(pool, email);
+  if (existing) {
+    return false;
+  }
+
+  const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
+  return withTransaction(pool, async (client) => {
+    const inside = await findUserByEmail(client, email);
+    if (inside) {
+      return false;
+    }
+    const created = await insertUser(client, {
+      id: crypto.randomUUID(),
+      role: input.role,
+      name: input.name.trim(),
+      email,
+      passwordHash,
+      lat: input.lat,
+      lng: input.lng,
+    });
+    if (input.role === "rider") {
+      await insertRider(client, created.id, input.capacity ?? 2);
+    }
+    return true;
+  });
+}
+
 export async function ensureAdminSeeded(
   pool: pg.Pool,
   adminEmail: string | undefined,
@@ -110,25 +209,12 @@ export async function ensureAdminSeeded(
   if (!adminEmail || !adminPassword) {
     return;
   }
-  const email = adminEmail.trim().toLowerCase();
-  const existing = await findUserByEmail(pool, email);
-  if (existing) {
-    return;
-  }
-  const passwordHash = await bcrypt.hash(adminPassword, BCRYPT_ROUNDS);
-  await withTransaction(pool, async (client) => {
-    const inside = await findUserByEmail(client, email);
-    if (inside) {
-      return;
-    }
-    await insertUser(client, {
-      id: crypto.randomUUID(),
-      role: "admin",
-      name: "Admin",
-      email,
-      passwordHash,
-      lat: null,
-      lng: null,
-    });
+  await ensureSeededUser(pool, {
+    name: "Admin",
+    email: adminEmail,
+    password: adminPassword,
+    role: "admin",
+    lat: null,
+    lng: null,
   });
 }

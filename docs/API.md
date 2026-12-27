@@ -10,7 +10,7 @@ Codes: 400 validation, 401 no or bad token, 403 wrong role or owner, 404 missing
 
 | Route | Role | Body | Success |
 |---|---|---|---|
-| POST /api/auth/register | public | name, email, password, role (not admin) | 201 |
+| POST /api/auth/register | public | name, email, password (creates customer only; ignores role) | 201 |
 | POST /api/auth/login | public | email, password | 200 token |
 | POST /api/orders | customer, header Idempotency-Key | restaurant_id, items[{name, qty, price}] (price integer paise), drop{lat,lng} optional | 201 order |
 | POST /api/orders/:id/status | per state table | status | 200 order |
@@ -22,6 +22,8 @@ Codes: 400 validation, 401 no or bad token, 403 wrong role or owner, 404 missing
 | POST /api/payments/webhook | signature | {"id", "type": "payment.succeeded", "data": {"order_id", "amount"}} | 200 |
 | POST /api/support/ask | customer | question, order_id optional | answer, order_id, status, delay_reason, tools_used |
 | GET /api/admin/delays | admin | | delayed orders with reason |
+| GET /api/admin/overview | admin | | server time, active orders with pending offer expiry, online riders |
+| POST /api/admin/users | admin | name, email, password, role (rider or restaurant), lat/lng optional, capacity optional | 201 user |
 | POST /api/eval/actors | env flag | {"riders": n, "restaurants": n, "customers": n, "near": {"lat", "lng"}, "rider_capacity": 2} | 200 {"riders": [{"id","token","capacity"}], "restaurants": [{"id","token"}], "customers": [{"id","token"}]} |
 | GET /docs, GET /health | public | | |
 
