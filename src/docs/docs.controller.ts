@@ -4,6 +4,7 @@ import { openApiSpec } from "./openapi.js";
 function groupForPath(routePath: string): string {
   if (routePath === "/health") return "System";
   if (routePath.startsWith("/api/auth")) return "Auth";
+  if (routePath.startsWith("/api/restaurants")) return "Restaurants";
   if (routePath.startsWith("/api/orders")) return "Orders";
   if (routePath.startsWith("/api/riders")) return "Riders";
   if (routePath.startsWith("/api/payments")) return "Payments";
@@ -71,22 +72,28 @@ function renderDocsHtml(): string {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>API docs | Tomato Live</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script src="/theme.js"></script>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="/">
-        <img class="brand-mark" src="/favicon.svg" alt="" width="20" height="20" />
-        <span>Tomato Live</span>
-      </a>
-      <nav class="site-nav" aria-label="Primary">
-        <a class="nav-link" href="/orders">My orders</a>
-        <a class="nav-link hidden" id="nav-ops-link" href="/ops">Operations</a>
-        <a class="nav-link" href="/docs" aria-current="page">API docs</a>
-        <a class="nav-link" id="nav-auth-link" href="/signin">Sign in</a>
-      </nav>
+      <div class="header-left">
+        <a class="brand" href="/">
+          <img class="brand-mark" src="/favicon.svg" alt="" width="24" height="24" />
+          <span>Tomato Live</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a class="nav-link" href="/orders">My orders</a>
+          <a class="nav-link hidden" id="nav-ops-link" href="/ops">Operations</a>
+          <a class="nav-link" href="/docs" aria-current="page">API docs</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to dark mode"></button>
+        <div id="header-auth-area" class="header-right"></div>
+      </div>
     </div>
   </header>
 

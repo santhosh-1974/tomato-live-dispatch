@@ -12,6 +12,8 @@ Codes: 400 validation, 401 no or bad token, 403 wrong role or owner, 404 missing
 |---|---|---|---|
 | POST /api/auth/register | public | name, email, password (creates customer only; ignores role) | 201 |
 | POST /api/auth/login | public | email, password | 200 token |
+| GET /api/auth/me | authenticated | | 200 user profile and role |
+| GET /api/restaurants | authenticated | | 200 { restaurants: [{ id, name, lat, lng }] } |
 | POST /api/orders | customer, header Idempotency-Key | restaurant_id, items[{name, qty, price}] (price integer paise), drop{lat,lng} optional | 201 order |
 | POST /api/orders/:id/status | per state table | status | 200 order |
 | GET /api/orders/:id | owner customer, restaurant, assigned rider, admin | | 200 order |

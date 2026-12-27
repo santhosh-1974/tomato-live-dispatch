@@ -137,6 +137,27 @@ export const openApiSpec = {
         },
       },
     },
+    "/api/auth/me": {
+      get: {
+        summary: "Get the currently authenticated user profile and role",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": { description: "Current user profile (id, name, email, role, lat, lng)" },
+          "401": { description: "Unauthorized" },
+          "404": { description: "User not found" },
+        },
+      },
+    },
+    "/api/restaurants": {
+      get: {
+        summary: "List restaurants available for ordering (id, name, lat, lng)",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          "200": { description: "Restaurant directory" },
+          "401": { description: "Unauthorized" },
+        },
+      },
+    },
     "/api/orders": {
       get: {
         summary: "List orders visible to the authenticated actor",

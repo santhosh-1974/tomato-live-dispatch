@@ -42,6 +42,9 @@ describe("OpenAPI, web pages, rate limiting, and batching", () => {
     expect(specRes.body.paths["/api/support/ask"]).toBeDefined();
     expect(specRes.body.paths["/api/admin/delays"]).toBeDefined();
     expect(specRes.body.paths["/api/admin/overview"]).toBeDefined();
+    expect(specRes.body.paths["/api/admin/users"]).toBeDefined();
+    expect(specRes.body.paths["/api/auth/me"]).toBeDefined();
+    expect(specRes.body.paths["/api/restaurants"]).toBeDefined();
 
     const titles = new Set<string>();
     const pages = [
@@ -72,7 +75,17 @@ describe("OpenAPI, web pages, rate limiting, and batching", () => {
     }
     expect(titles.size).toBe(pages.length);
 
-    for (const asset of ["/styles.css", "/app.js", "/signin.js", "/orders.js", "/track.js", "/ops.js", "/favicon.svg"]) {
+    for (const asset of [
+      "/styles.css",
+      "/theme.js",
+      "/app.js",
+      "/auth.js",
+      "/signin.js",
+      "/orders.js",
+      "/track.js",
+      "/ops.js",
+      "/favicon.svg",
+    ]) {
       const assetRes = await request(ctx.app).get(asset);
       expect(assetRes.status).toBe(200);
     }
@@ -162,6 +175,61 @@ describe("OpenAPI, web pages, rate limiting, and batching", () => {
     expect(r2.status).toBe(401);
     expect(r3.status).toBe(429);
     expect(r3.body.error.code).toBe("RATE_LIMITED");
+  });
+
+  it("serves GET /api/auth/me and GET /api/restaurants with auth and safe fields", async () => {
+    const meUnauth = await request(ctx.app).get("/api/auth/me");
+    expect(meUnauth.status).toBe(401);
+    const restUnauth = await request(ctx.app).get("/api/restaurants");
+    expect(restUnauth.status).toBe(401);
+
+    const actors = (
+      await request(ctx.app).post("/api/eval/actors").send({
+        riders: 0,
+        restaurants: 2,
+        customers: 1,
+        near: { lat: 12.9716, lng: 77.5946 },
+        rider_capacity: 2,
+      })
+    ).body as {
+      restaurants: Array<{ id: string; token: string }>;
+      customers: Array<{ id: string; token: string }>;
+    };
+    const customer = must(actors.customers[0], "customer");
+    const restaurant = must(actors.restaurants[0], "restaurant");
+
+    const meRes = await request(ctx.app)
+      .get("/api/auth/me")
+      .set("Authorization", `Bearer ${customer.token}`);
+    expect(meRes.status).toBe(200);
+    expect(meRes.body.user).toEqual(
+      expect.objectContaining({
+        id: customer.id,
+        role: "customer",
+      }),
+    );
+    expect(meRes.body.user.password_hash).toBeUndefined();
+
+    const restRes = await request(ctx.app)
+      .get("/api/restaurants")
+      .set("Authorization", `Bearer ${customer.token}`);
+    expect(restRes.status).toBe(200);
+    expect(Array.isArray(restRes.body.restaurants)).toBe(true);
+    expect(restRes.body.restaurants.length).toBe(2);
+    expect(restRes.body.restaurants).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: restaurant.id,
+          name: expect.any(String),
+          lat: expect.any(Number),
+          lng: expect.any(Number),
+        }),
+      ]),
+    );
+    for (const r of restRes.body.restaurants as Array<Record<string, unknown>>) {
+      expect(r.email).toBeUndefined();
+      expect(r.password_hash).toBeUndefined();
+    }
   });
 
   it("charges only one rate-limit token per /api/orders request", async () => {

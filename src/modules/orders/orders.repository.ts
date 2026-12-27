@@ -282,3 +282,25 @@ export async function getUserCoords(
   );
   return res.rows[0] ?? null;
 }
+
+export interface RestaurantDirectoryRow {
+  id: string;
+  name: string;
+  lat: number | null;
+  lng: number | null;
+}
+
+export async function listRestaurantUsers(
+  db: pg.Pool | pg.PoolClient,
+  limit = 100,
+): Promise<RestaurantDirectoryRow[]> {
+  const res = await db.query<RestaurantDirectoryRow>(
+    `SELECT id, name, lat, lng
+     FROM users
+     WHERE role = 'restaurant'
+     ORDER BY name ASC, created_at ASC
+     LIMIT $1`,
+    [limit],
+  );
+  return res.rows;
+}

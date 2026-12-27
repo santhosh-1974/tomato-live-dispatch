@@ -5,7 +5,7 @@ import { createDocsRouter } from "./docs/docs.controller.js";
 import { createActorsRouter } from "./modules/actors/actors.controller.js";
 import { createAdminRouter } from "./modules/admin/admin.controller.js";
 import { createAuthRouter } from "./modules/auth/auth.controller.js";
-import { createOrdersRouter } from "./modules/orders/orders.controller.js";
+import { createOrdersRouter, createRestaurantsRouter } from "./modules/orders/orders.controller.js";
 import type { OrderHooks } from "./modules/orders/orders.service.js";
 import { createPaymentsRouter } from "./modules/payments/payments.controller.js";
 import type { PaymentHooks } from "./modules/payments/payments.service.js";
@@ -163,6 +163,7 @@ export function createApp(deps: AppDependencies): Express {
     createTrackingRouter(deps.pool, deps.redis, deps.eventBus, deps.jwtSecret),
   );
   app.use("/api/orders", apiAuth, createOrdersRouter(deps.pool, orderHooks));
+  app.use("/api/restaurants", actorRateLimiter, apiAuth, createRestaurantsRouter(deps.pool));
   app.use("/api/riders", actorRateLimiter, apiAuth, createRidersRouter(deps.pool, deps.redis, riderHooks));
   app.use(
     "/api/support",

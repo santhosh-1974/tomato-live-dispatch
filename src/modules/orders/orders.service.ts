@@ -19,9 +19,11 @@ import {
   insertOrder,
   insertOrderEvent,
   listOrdersForActor,
+  listRestaurantUsers,
   lockIdempotencyKey,
   lockOrderById,
   updateOrderStatusRow,
+  type RestaurantDirectoryRow,
 } from "./orders.repository.js";
 import { canReadOrder, validateStatusTransition } from "./stateMachine.js";
 
@@ -180,6 +182,10 @@ export async function listOrders(
 ): Promise<OrderDto[]> {
   const rows = await listOrdersForActor(pool, actor.id, actor.role, 50);
   return rows.map(serializeOrder);
+}
+
+export async function listRestaurants(pool: pg.Pool): Promise<RestaurantDirectoryRow[]> {
+  return listRestaurantUsers(pool, 100);
 }
 
 export async function transitionOrderStatus(

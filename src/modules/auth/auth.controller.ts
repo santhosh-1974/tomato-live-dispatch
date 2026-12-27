@@ -1,7 +1,9 @@
 import { Router, type Request, type RequestHandler, type Response } from "express";
 import type pg from "pg";
 import { z } from "zod";
-import { loginUser, registerUser } from "./auth.service.js";
+import { AppError } from "../../shared/errors.js";
+import { createAuthMiddleware } from "../../shared/jwt.js";
+import { getCurrentUser, loginUser, registerUser } from "./auth.service.js";
 
 const registerSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -22,6 +24,7 @@ export function createAuthRouter(
   loginRateLimiter: RequestHandler,
 ): Router {
   const router = Router();
+  const requireAuth = createAuthMiddleware(jwtSecret, false);
 
   router.post("/register", async (req: Request, res: Response) => {
     const input = registerSchema.parse(req.body);
@@ -33,6 +36,14 @@ export function createAuthRouter(
     const input = loginSchema.parse(req.body);
     const result = await loginUser(pool, jwtSecret, input.email, input.password);
     res.status(200).json(result);
+  });
+
+  router.get("/me", requireAuth, async (req: Request, res: Response) => {
+    if (!req.user) {
+      throw new AppError(401, "UNAUTHORIZED", "Authentication token is required");
+    }
+    const user = await getCurrentUser(pool, req.user.id);
+    res.status(200).json({ user });
   });
 
   return router;

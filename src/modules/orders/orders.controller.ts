@@ -7,6 +7,7 @@ import {
   createOrder,
   getOrderForActor,
   listOrders,
+  listRestaurants,
   transitionOrderStatus,
   type OrderHooks,
 } from "./orders.service.js";
@@ -88,6 +89,17 @@ export function createOrdersRouter(pool: pg.Pool, hooks: OrderHooks): Router {
     const body = statusBodySchema.parse(req.body);
     const updated = await transitionOrderStatus(pool, orderId, body.status, req.user, hooks);
     res.status(200).json(updated);
+  });
+
+  return router;
+}
+
+export function createRestaurantsRouter(pool: pg.Pool): Router {
+  const router = Router();
+
+  router.get("/", async (_req: Request, res: Response) => {
+    const restaurants = await listRestaurants(pool);
+    res.status(200).json({ restaurants });
   });
 
   return router;

@@ -5,7 +5,7 @@ import { withTransaction } from "../../shared/db.js";
 import { AppError } from "../../shared/errors.js";
 import { signToken } from "../../shared/jwt.js";
 import type { UserRole } from "../../shared/types.js";
-import { findUserByEmail, insertRider, insertUser } from "./auth.repository.js";
+import { findUserByEmail, findUserById, insertRider, insertUser } from "./auth.repository.js";
 
 const BCRYPT_ROUNDS = 10;
 
@@ -166,6 +166,33 @@ export async function createManagedUser(
     lat: user.lat,
     lng: user.lng,
     ...(riderCapacity !== undefined ? { capacity: riderCapacity } : {}),
+  };
+}
+
+export interface CurrentUserDto {
+  id: string;
+  name: string;
+  email: string | null;
+  role: UserRole;
+  lat: number | null;
+  lng: number | null;
+}
+
+export async function getCurrentUser(
+  pool: pg.Pool,
+  userId: string,
+): Promise<CurrentUserDto> {
+  const user = await findUserById(pool, userId);
+  if (!user) {
+    throw new AppError(404, "USER_NOT_FOUND", "User not found");
+  }
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    lat: user.lat,
+    lng: user.lng,
   };
 }
 
