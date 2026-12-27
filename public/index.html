@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Tomato Live | Order dispatch and live tracking</title>
+  <meta name="description" content="Ready food orders are offered to the nearest free rider, with live delivery tracking for customers." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/styles.css" />
@@ -31,69 +32,43 @@
   </header>
 
   <main class="site-main" id="main-content">
-    <section class="band band-surface band-flush" aria-labelledby="home-title">
-      <div class="container grid grid-ruled">
-        <div class="span-7 split-left">
-          <p class="eyebrow">DISPATCH CONSOLE</p>
+    <section class="home-hero band-surface" aria-labelledby="home-title">
+      <div class="container home-layout">
+        <div class="home-copy">
+          <p class="eyebrow">FOOD DELIVERY DISPATCH</p>
           <h1 id="home-title">Order dispatch and live tracking for food delivery.</h1>
           <p class="lead">Ready orders are offered to the nearest free rider, and customers follow the delivery live.</p>
           <div class="actions">
             <a class="btn btn-primary" href="/signin">Sign in</a>
-            <a class="btn" href="/signin?mode=signup">Create account</a>
-            <a class="btn btn-subtle" href="/docs">API docs</a>
+            <a class="btn" href="/docs">API docs</a>
           </div>
-          <dl class="spec-list section-gap">
-            <div class="spec-row">
-              <dt>Transport</dt>
-              <dd>REST JSON and SSE with Bearer authorization</dd>
-            </div>
-            <div class="spec-row">
-              <dt>State store</dt>
-              <dd>PostgreSQL row locks and Redis GEO dispatch</dd>
-            </div>
-            <div class="spec-row">
-              <dt>Payments</dt>
-              <dd>HMAC-SHA256 signed webhook with replay protection</dd>
-            </div>
-            <div class="spec-row">
-              <dt>Support</dt>
-              <dd>Grounded tool calls against live order records</dd>
-            </div>
-          </dl>
         </div>
 
-        <div class="span-5 split-right" aria-labelledby="flow-title">
-          <p class="eyebrow">LIFECYCLE</p>
-          <h2 id="flow-title">How an order moves</h2>
-          <ol class="manifest-list">
+        <div class="dispatch-panel" aria-labelledby="flow-title">
+          <div class="dispatch-panel-heading">
+            <p class="eyebrow">DISPATCH SEQUENCE</p>
+            <h2 id="flow-title">From ready order to delivery</h2>
+          </div>
+          <ol class="dispatch-sequence">
             <li>
+              <span class="sequence-number" aria-hidden="true">01</span>
               <div>
-                <p class="flow-title">Placed</p>
-                <p class="flow-desc">Submitted with an idempotency key and waiting for signed payment confirmation.</p>
+                <h3>Restaurant marks the order ready</h3>
+                <p>The dispatch worker checks for an available rider nearby.</p>
               </div>
             </li>
             <li>
+              <span class="sequence-number" aria-hidden="true">02</span>
               <div>
-                <p class="flow-title">Accepted</p>
-                <p class="flow-desc">Restaurant accepts the order after payment status becomes paid.</p>
+                <h3>Nearest free rider gets an offer</h3>
+                <p>The rider can accept the offer before it expires.</p>
               </div>
             </li>
             <li>
+              <span class="sequence-number" aria-hidden="true">03</span>
               <div>
-                <p class="flow-title">Ready</p>
-                <p class="flow-desc">Dispatch worker offers the order to the nearest eligible online rider.</p>
-              </div>
-            </li>
-            <li>
-              <div>
-                <p class="flow-title">Picked up</p>
-                <p class="flow-desc">Assigned rider accepts before expiry, collects the order, and updates status.</p>
-              </div>
-            </li>
-            <li>
-              <div>
-                <p class="flow-title">Delivered</p>
-                <p class="flow-desc">Assigned rider completes drop-off and releases one capacity slot.</p>
+                <h3>Customer follows delivery status</h3>
+                <p>Order updates and rider location appear on the tracking page.</p>
               </div>
             </li>
           </ol>
@@ -101,28 +76,6 @@
       </div>
     </section>
 
-    <section class="band band-canvas band-compact band-grow" aria-label="Workspace routes">
-      <div class="container">
-        <div class="quick-links">
-          <a class="quick-link-item" href="/signin">
-            <span class="quick-link-title">Sign in</span>
-            <span class="quick-link-desc">Authenticate with email and password.</span>
-          </a>
-          <a class="quick-link-item" href="/orders">
-            <span class="quick-link-title">My orders</span>
-            <span class="quick-link-desc">Place orders and track status live.</span>
-          </a>
-          <a class="quick-link-item" href="/ops">
-            <span class="quick-link-title">Operations</span>
-            <span class="quick-link-desc">Admin orders, riders, and accounts.</span>
-          </a>
-          <a class="quick-link-item" href="/docs">
-            <span class="quick-link-title">API docs</span>
-            <span class="quick-link-desc">OpenAPI 3.1 route specification.</span>
-          </a>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer">

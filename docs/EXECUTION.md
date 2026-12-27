@@ -30,10 +30,10 @@ One phase at a time. Do not start the next until the exit check passes. Commit a
 - [ ] Secret scan of full history (gitleaks) is clean
 - [ ] Live link works in an incognito window
 - [ ] Custom domain with HTTPS
-- [ ] Favicon and page titles
-- [ ] No "made with AI" badge
-- [ ] Privacy and Terms pages linked in footer
-- [ ] No em dashes or banned UI elements
+- [x] Favicon and page titles
+- [x] No "made with AI" badge
+- [x] Privacy and Terms pages linked in footer
+- [x] No em dashes or banned UI elements
 - [ ] README: setup, .env.example, test logins, feature status, AI usage log
 - [ ] ARCHITECTURE.md: diagram, data model, trade-offs
 - [ ] `/docs` matches the real API
